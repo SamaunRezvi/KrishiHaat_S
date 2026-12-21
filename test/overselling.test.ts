@@ -6,14 +6,14 @@ import mongoose from "mongoose";
 const uri = (process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/krishihaat").replace(/\/[^/]*$/, "/krishihaat_test");
 
 // The gateway is faked: every payment validates and echoes the order back.
-mock.module("../src/modules/payment/sslcommerz.js", {
+mock.module("../src/modules/payment/sslcommerz.ts", {
   namedExports: {
-    validatePayment: async (valId) => globalThis.__validations[valId],
+    validatePayment: async (valId: string) => (globalThis as any).__validations[valId],
     initPayment: async () => "https://gateway.test",
   },
 });
 
-let Batch, Order, Payment, handleSuccess;
+let Batch: any, Order: any, Payment: any, handleSuccess: any;
 
 before(async () => {
   await mongoose.connect(uri);
@@ -28,17 +28,17 @@ after(async () => {
   await mongoose.disconnect();
 });
 
-async function makeOrder(batch, tranId, kg) {
+async function makeOrder(batch: any, tranId: string, kg: number) {
   const order = await Order.create({
     batchId: batch._id, buyerEmail: `${tranId}@test.dev`, operatorEmail: batch.operatorEmail, cropName: batch.cropName,
     quantityKg: kg, pricePerKg: 100, deliveryCharge: 50, totalAmount: kg * 100 + 50, tranId,
   });
-  globalThis.__validations[`val-${tranId}`] = { status: "VALID", tran_id: tranId, amount: String(order.totalAmount), currency_type: "BDT", card_type: "bKash" };
+  (globalThis as any).__validations[`val-${tranId}`] = { status: "VALID", tran_id: tranId, amount: String(order.totalAmount), currency_type: "BDT", card_type: "bKash" };
   return order;
 }
 
 test("two buyers paying for the last 8 kg never push availableKg below zero", async () => {
-  globalThis.__validations = {};
+  (globalThis as any).__validations = {};
   const batch = await Batch.create({
     cropId: new mongoose.Types.ObjectId(), cropName: "Test Mango", category: "Fruit", title: "Test batch", description: "Test batch description",
     image: "https://example.test/x.jpg", district: "Rajshahi", harvestDate: new Date(Date.now() + 86400000), totalKg: 10, availableKg: 8,
@@ -63,7 +63,7 @@ test("two buyers paying for the last 8 kg never push availableKg below zero", as
 });
 
 test("a repeated success callback does not take the kg twice", async () => {
-  globalThis.__validations = {};
+  (globalThis as any).__validations = {};
   const batch = await Batch.create({
     cropId: new mongoose.Types.ObjectId(), cropName: "Test Rice", category: "Rice & Grain", title: "Rice batch", description: "Rice batch description",
     image: "https://example.test/y.jpg", district: "Kurigram", harvestDate: new Date(Date.now() + 86400000), totalKg: 20, availableKg: 20,
@@ -77,14 +77,14 @@ test("a repeated success callback does not take the kg twice", async () => {
 });
 
 test("a payment with the wrong amount is rejected and stock is untouched", async () => {
-  globalThis.__validations = {};
+  (globalThis as any).__validations = {};
   const batch = await Batch.create({
     cropId: new mongoose.Types.ObjectId(), cropName: "Test Honey", category: "Honey & Dairy", title: "Honey batch", description: "Honey batch description",
     image: "https://example.test/z.jpg", district: "Khulna", harvestDate: new Date(Date.now() + 86400000), totalKg: 10, availableKg: 10,
     pricePerKg: 100, minOrderKg: 1, deliveryCharge: 50, operatorName: "Op", operatorEmail: "op@test.dev", farmName: "Farm",
   });
   await makeOrder(batch, "TRAN-D", 2);
-  globalThis.__validations["val-TRAN-D"].amount = "1";
+  (globalThis as any).__validations["val-TRAN-D"].amount = "1";
   const res = await handleSuccess({ tran_id: "TRAN-D", val_id: "val-TRAN-D" });
   assert.equal(res.outcome, "fail");
   assert.equal((await Batch.findById(batch._id)).availableKg, 10);

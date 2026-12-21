@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { startApp, tokenFor } from "./helpers.js";
 
 process.env.JWT_SECRET ||= "test-secret";
-let app, Crop, Order;
-let cropId;
+let app: any, Crop: any, Order: any;
+let cropId: any;
 const op = () => tokenFor("op@test.dev");
 const future = () => new Date(Date.now() + 5 * 86400000).toISOString();
 const good = () => ({ cropId, title: "Test mango batch", description: "A test description for the mango batch", image: "https://example.test/m.jpg", district: "Rajshahi", harvestDate: future(), totalKg: 100, pricePerKg: 120, minOrderKg: 5, deliveryCharge: 150 });

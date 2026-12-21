@@ -11,7 +11,7 @@ test("a complete valid payload passes", () => {
 test("each required field is reported when missing", () => {
   for (const key of ["title", "description", "image", "district", "harvestDate", "totalKg", "minOrderKg", "pricePerKg", "deliveryCharge"]) {
     const body = base();
-    delete body[key];
+    delete (body as Record<string, unknown>)[key];
     assert.throws(() => validateBatchInput(body), new RegExp(key), key);
   }
 });

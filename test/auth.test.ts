@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { startApp, tokenFor } from "./helpers.js";
 
 process.env.JWT_SECRET ||= "test-secret";
-let app, User;
+let app: any, User: any;
 
 before(async () => {
   app = await startApp();

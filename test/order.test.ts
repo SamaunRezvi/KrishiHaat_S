@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { startApp, tokenFor } from "./helpers.js";
 
 process.env.JWT_SECRET ||= "test-secret";
-let app, Batch, Order;
-let batchId;
+let app: any, Batch: any, Order: any;
+let batchId: any;
 const buyer = () => tokenFor("buyer@test.dev");
 const form = (extra = {}) => ({ batchId, quantityKg: 10, buyerPhone: "01712345678", deliveryDistrict: "Dhaka", deliveryAddress: "House 1, Road 2", ...extra });
 
@@ -67,8 +67,8 @@ test("a buyer sees only their own orders and no pending ones", async () => {
   await Order.create({ batchId, buyerEmail: "buyer@test.dev", operatorEmail: "op@test.dev", quantityKg: 5, pricePerKg: 100, deliveryCharge: 80, totalAmount: 580, status: "confirmed", paymentStatus: "paid", tranId: "MINE-1" });
   const res = await app.call("/orders/my", { token: buyer() });
   assert.equal(res.status, 200);
-  assert.ok(res.body.every((o) => o.buyerEmail === "buyer@test.dev"));
-  assert.ok(res.body.some((o) => o.tranId === "MINE-1"));
+  assert.ok(res.body.every((o: any) => o.buyerEmail === "buyer@test.dev"));
+  assert.ok(res.body.some((o: any) => o.tranId === "MINE-1"));
   assert.equal((await app.call("/orders/tran/OTHER-1", { token: buyer() })).status, 403);
 });
 
