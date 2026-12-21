@@ -46,7 +46,14 @@ export async function createOrder(buyer, body) {
     tranId,
   });
 
-  const gatewayUrl = await initPayment(order, buyer);
+  let gatewayUrl;
+  try {
+    gatewayUrl = await initPayment(order, buyer);
+  } catch (err) {
+    // Do not leave a pending order behind when the gateway could not start.
+    await Order.updateOne({ _id: order._id }, { status: "failed" });
+    throw err;
+  }
   return { orderId: order._id, tranId, gatewayUrl };
 }
 
