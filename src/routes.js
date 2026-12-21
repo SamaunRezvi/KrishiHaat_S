@@ -7,6 +7,7 @@ import paymentRoutes from "./modules/payment/payment.route.js";
 import aiRoutes from "./modules/ai/ai.route.js";
 import operatorRoutes from "./modules/operator/operator.route.js";
 import adminRoutes from "./modules/admin/admin.route.js";
+import statsRoutes from "./modules/stats/stats.route.js";
 import userRoutes from "./modules/user/user.route.js";
 
 const router = Router();
@@ -24,5 +25,6 @@ router.use("/ai", aiRoutes);
 router.use("/operator", operatorRoutes);
 router.use("/admin", adminRoutes);
 router.use("/users", userRoutes);
+router.use("/stats", statsRoutes);
 
 export default router;
