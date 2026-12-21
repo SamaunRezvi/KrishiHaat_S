@@ -31,6 +31,10 @@ const orderSchema = new mongoose.Schema(
     status: { type: String, enum: ORDER_STATUSES, default: "pending" },
     paymentStatus: { type: String, enum: PAYMENT_STATUSES, default: "unpaid" },
     tranId: { type: String, required: true, unique: true },
+    // Optional review, written once the order is delivered. Kept on the order so the data model stays at five collections.
+    rating: { type: Number, min: 1, max: 5 },
+    review: { type: String, trim: true, maxlength: 400 },
+    reviewedAt: Date,
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );
