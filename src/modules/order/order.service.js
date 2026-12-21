@@ -67,3 +67,20 @@ export async function orderByTranId(tranId, email) {
   if (order.buyerEmail !== email) throw new AppError(403, "Forbidden: this is not your order");
   return order;
 }
+
+export async function reviewOrder(id, email, { rating, review }) {
+  const order = await Order.findById(id);
+  if (!order) throw new AppError(404, "Order not found");
+  if (order.buyerEmail !== email) throw new AppError(403, "Forbidden: this is not your order");
+  if (order.status !== "delivered") throw new AppError(400, "You can review an order after it is delivered");
+  if (order.rating) throw new AppError(409, "You already reviewed this order");
+
+  const stars = Number(rating);
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new AppError(400, "Rating must be 1 to 5 stars");
+
+  order.rating = stars;
+  order.review = String(review || "").trim().slice(0, 400);
+  order.reviewedAt = new Date();
+  await order.save();
+  return order;
+}

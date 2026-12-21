@@ -8,4 +8,6 @@ router.post("/", verifyToken, verifyUser, controller.create);
 router.get("/my", verifyToken, verifyUser, controller.mine);
 router.get("/tran/:tranId", verifyToken, verifyUser, controller.byTranId);
 
+router.post("/:id/review", verifyToken, verifyUser, controller.review);
+
 export default router;
