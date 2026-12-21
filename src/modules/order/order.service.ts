@@ -3,8 +3,9 @@ import { Order } from "./order.model.js";
 import { Batch } from "../batch/batch.model.js";
 import { AppError } from "../../utils/AppError.js";
 import { initPayment } from "../payment/sslcommerz.js";
+import type { Json } from "../../utils/types.js";
 
-export async function createOrder(buyer, body) {
+export async function createOrder(buyer: Json, body: Json) {
   const batch = await Batch.findById(body.batchId);
   if (!batch) throw new AppError(404, "Batch not found");
   if (batch.status !== "open") throw new AppError(400, "This batch is not open for orders");
@@ -46,7 +47,7 @@ export async function createOrder(buyer, body) {
     tranId,
   });
 
-  let gatewayUrl;
+  let gatewayUrl: string;
   try {
     gatewayUrl = await initPayment(order, buyer);
   } catch (err) {
@@ -57,18 +58,18 @@ export async function createOrder(buyer, body) {
   return { orderId: order._id, tranId, gatewayUrl };
 }
 
-export function myOrders(email) {
+export function myOrders(email: string) {
   return Order.find({ buyerEmail: email, status: { $ne: "pending" } }).sort({ createdAt: -1 }).lean();
 }
 
-export async function orderByTranId(tranId, email) {
+export async function orderByTranId(tranId: string, email: string) {
   const order = await Order.findOne({ tranId }).lean();
   if (!order) throw new AppError(404, "Order not found");
   if (order.buyerEmail !== email) throw new AppError(403, "Forbidden: this is not your order");
   return order;
 }
 
-export async function reviewOrder(id, email, { rating, review }) {
+export async function reviewOrder(id: string, email: string, { rating, review }: Json) {
   const order = await Order.findById(id);
   if (!order) throw new AppError(404, "Order not found");
   if (order.buyerEmail !== email) throw new AppError(403, "Forbidden: this is not your order");
