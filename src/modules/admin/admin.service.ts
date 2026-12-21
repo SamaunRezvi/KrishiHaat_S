@@ -2,11 +2,12 @@ import { User } from "../user/user.model.js";
 import { Batch } from "../batch/batch.model.js";
 import { Payment } from "../payment/payment.model.js";
 import { AppError } from "../../utils/AppError.js";
+import type { Json } from "../../utils/types.js";
 
-const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-export function listUsers({ role, search }) {
-  const query = ["user", "operator", "admin"].includes(role) ? { role } : {};
+export function listUsers({ role, search }: { role?: string; search?: string }) {
+  const query: Json = ["user", "operator", "admin"].includes(role ?? "") ? { role } : {};
   if (search?.trim()) {
     const rx = new RegExp(escapeRegex(search.trim()), "i");
     query.$or = [{ name: rx }, { email: rx }, { farmName: rx }];
@@ -14,7 +15,7 @@ export function listUsers({ role, search }) {
   return User.find(query).sort({ createdAt: -1 }).lean();
 }
 
-export async function setVerified(id, isVerified) {
+export async function setVerified(id: string, isVerified: unknown) {
   const user = await User.findById(id);
   if (!user) throw new AppError(404, "User not found");
   if (user.role !== "operator") throw new AppError(400, "Only operators can be verified");
@@ -23,13 +24,13 @@ export async function setVerified(id, isVerified) {
   return user;
 }
 
-export function listBatches({ status }) {
-  const query = ["open", "dispatched", "delivered", "cancelled"].includes(status) ? { status } : {};
+export function listBatches({ status }: { status?: string }) {
+  const query: Json = ["open", "dispatched", "delivered", "cancelled"].includes(status ?? "") ? { status } : {};
   return Batch.find(query).sort({ createdAt: -1 }).lean();
 }
 
-export async function listPayments({ status, search }) {
-  const query = ["VALID", "FAILED", "CANCELLED"].includes(status) ? { status } : {};
+export async function listPayments({ status, search }: { status?: string; search?: string }) {
+  const query: Json = ["VALID", "FAILED", "CANCELLED"].includes(status ?? "") ? { status } : {};
   if (search?.trim()) {
     const rx = new RegExp(escapeRegex(search.trim()), "i");
     query.$or = [{ tranId: rx }, { buyerEmail: rx }, { operatorEmail: rx }, { cropName: rx }];
@@ -68,14 +69,14 @@ export async function adminStats() {
     ]),
   ]);
 
-  const role = (r) => roles.find((x) => x._id === r) || { count: 0, pending: 0 };
+  const role = (r: string) => roles.find((x) => x._id === r) || { count: 0, pending: 0 };
   return {
     totalUsers: roles.reduce((s, r) => s + r.count, 0),
     totalOperators: role("operator").count,
     pendingOperators: role("operator").pending,
     totalBatches: batches,
     totalRevenue: revenue[0]?.total || 0,
-    revenueByCategory: byCategory.map((r) => ({ category: r._id, revenue: r.revenue })),
-    ordersPerMonth: perMonth.map((r) => ({ month: r._id, orders: r.orders })),
+    revenueByCategory: byCategory.map((r: { _id: string; revenue: number }) => ({ category: r._id, revenue: r.revenue })),
+    ordersPerMonth: perMonth.map((r: { _id: string; orders: number }) => ({ month: r._id, orders: r.orders })),
   };
 }
