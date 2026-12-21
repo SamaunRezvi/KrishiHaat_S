@@ -14,6 +14,12 @@ Rules:
 const WRITER_RULES = `You write product descriptions for KrishiHaat, a farm-to-home harvest pre-order platform in Bangladesh.
 Write one honest, appealing description of 60 to 90 words for a harvest batch, using only the facts given. Mention the crop, the district, the quality and how it is packed or handled when given. Plain text only, no headings, no lists, no emojis. Do not promise anything the operator did not state.`;
 
+const TIPS_RULES = `You are the KrishiHaat kitchen helper. For the crop given, write storage tips and two simple recipes a Bangladeshi home cook can make.
+Format: a short "Storage" paragraph of 2 to 3 sentences, then "Recipes" with two lines, each a recipe name and one sentence on how to make it. Plain text only, no markdown symbols, no emojis, under 120 words. Stay on food and storage.`;
+
+const PRICE_RULES = `You help farmer groups on KrishiHaat set a fair price per kg in BDT.
+Use only the market data given. Suggest one price and a range, then explain in two short sentences. If there is no data for the crop, say so and give a cautious range based on the season and tell the operator it is a rough estimate. Plain text, no emojis, under 70 words.`;
+
 function model(systemInstruction) {
   if (!env.gemini.apiKey) throw new AppError(503, "The AI assistant is not configured yet");
   return new GoogleGenerativeAI(env.gemini.apiKey).getGenerativeModel({
@@ -83,6 +89,41 @@ export async function describeBatch({ crop, district, quality, notes }) {
   try {
     const result = await model(WRITER_RULES).generateContent(facts);
     return { description: result.response.text().trim() };
+  } catch (err) {
+    throw friendly(err);
+  }
+}
+
+export async function storageTips(batchId) {
+  const batch = await Batch.findById(batchId).lean();
+  if (!batch) throw new AppError(404, "Batch not found");
+  try {
+    const result = await model(TIPS_RULES).generateContent(
+      `Crop: ${batch.cropName} (${batch.category}). Grown in ${batch.district}. Harvest date ${batch.harvestDate.toISOString().slice(0, 10)}.`,
+    );
+    return { tips: result.response.text().trim() };
+  } catch (err) {
+    throw friendly(err);
+  }
+}
+
+export async function priceSuggestion({ cropId, district }) {
+  const crop = await Crop.findById(cropId).lean();
+  if (!crop) throw new AppError(400, "Pick a crop first");
+
+  const similar = await Batch.aggregate([
+    { $match: { cropId: crop._id, status: { $in: ["open", "dispatched", "delivered"] } } },
+    { $group: { _id: null, avg: { $avg: "$pricePerKg" }, min: { $min: "$pricePerKg" }, max: { $max: "$pricePerKg" }, count: { $sum: 1 } } },
+  ]);
+  const market = similar[0]
+    ? `${similar[0].count} batches on KrishiHaat, average ${Math.round(similar[0].avg)} BDT/kg, lowest ${similar[0].min}, highest ${similar[0].max}.`
+    : "No batches of this crop on KrishiHaat yet.";
+
+  try {
+    const result = await model(PRICE_RULES).generateContent(
+      `Crop: ${crop.name}. Season: ${crop.season}. District: ${district || "not given"}. Market data: ${market}`,
+    );
+    return { suggestion: result.response.text().trim(), market: similar[0] || null };
   } catch (err) {
     throw friendly(err);
   }
