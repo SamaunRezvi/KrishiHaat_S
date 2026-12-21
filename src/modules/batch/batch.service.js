@@ -13,6 +13,18 @@ const SORTS = {
   latest: { createdAt: -1, _id: -1 },
 };
 
+// Average star rating of each farm, worked out in MongoDB from reviewed orders.
+async function withFarmRatings(batches) {
+  const emails = [...new Set(batches.map((b) => b.operatorEmail))];
+  if (!emails.length) return batches;
+  const rows = await Order.aggregate([
+    { $match: { operatorEmail: { $in: emails }, rating: { $exists: true } } },
+    { $group: { _id: "$operatorEmail", average: { $avg: "$rating" }, count: { $sum: 1 } } },
+  ]);
+  const byEmail = Object.fromEntries(rows.map((r) => [r._id, { average: Math.round(r.average * 10) / 10, count: r.count }]));
+  return batches.map((b) => ({ ...b, farmRating: byEmail[b.operatorEmail] || { average: 0, count: 0 } }));
+}
+
 // Public list: search, filters, sort and pagination all run in MongoDB.
 export async function listBatches(q) {
   const query = { status: "open" };
@@ -32,13 +44,13 @@ export async function listBatches(q) {
     Batch.find(query).sort(sortBy).skip((page - 1) * limit).limit(limit).lean(),
     Batch.countDocuments(query),
   ]);
-  return { batches, total, page, totalPages: Math.ceil(total / limit) };
+  return { batches: await withFarmRatings(batches), total, page, totalPages: Math.ceil(total / limit) };
 }
 
 export async function getBatch(id) {
   const batch = await Batch.findById(id).lean();
   if (!batch) throw new AppError(404, "Batch not found");
-  return batch;
+  return (await withFarmRatings([batch]))[0];
 }
 
 const EDITABLE = ["title", "description", "image", "district", "harvestDate", "totalKg", "pricePerKg", "minOrderKg", "deliveryCharge"];
