@@ -12,7 +12,7 @@ app.use(
     origin(origin, cb) {
       // Server-to-server calls and the SSLCommerz callbacks have no Origin header.
       if (!origin || env.clientUrls.includes(origin.replace(/\/$/, ""))) return cb(null, true);
-      cb(new Error("Origin not allowed by CORS"));
+      cb(null, false);
     },
     credentials: true,
   }),
