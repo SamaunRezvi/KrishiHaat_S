@@ -2,8 +2,9 @@ import { Payment } from "./payment.model.js";
 import { Order } from "../order/order.model.js";
 import { Batch } from "../batch/batch.model.js";
 import { validatePayment } from "./sslcommerz.js";
+import type { Json } from "../../utils/types.js";
 
-const record = (order, status, extra = {}) =>
+const record = (order: Json, status: string, extra: Json = {}) =>
   Payment.create({
     orderId: order._id,
     batchId: order.batchId,
@@ -18,21 +19,21 @@ const record = (order, status, extra = {}) =>
   });
 
 // Returns "success" | "sold_out" | "fail" so the controller can pick the redirect.
-export async function handleSuccess({ tran_id: tranId, val_id: valId }) {
+export async function handleSuccess({ tran_id: tranId, val_id: valId }: { tran_id?: string; val_id?: string }) {
   const order = await Order.findOne({ tranId });
   if (!order) return { outcome: "fail", tranId };
   if (order.paymentStatus !== "unpaid") {
     return { outcome: order.status === "cancelled" ? "sold_out" : "success", tranId };
   }
 
-  let result;
+  let result: Record<string, string> | null;
   try {
-    result = await validatePayment(valId);
+    result = await validatePayment(String(valId));
   } catch {
     result = null;
   }
   const valid =
-    result &&
+    result !== null &&
     ["VALID", "VALIDATED"].includes(result.status) &&
     result.tran_id === order.tranId &&
     Number(result.amount) === order.totalAmount &&
@@ -59,7 +60,7 @@ export async function handleSuccess({ tran_id: tranId, val_id: valId }) {
     { new: true },
   );
 
-  await record(order, "VALID", { valId, cardType: result.card_type });
+  await record(order, "VALID", { valId, cardType: result?.card_type });
 
   if (!updated) {
     await Order.updateOne({ _id: order._id }, { status: "cancelled", paymentStatus: "refund_pending" });
@@ -68,7 +69,7 @@ export async function handleSuccess({ tran_id: tranId, val_id: valId }) {
   return { outcome: "success", tranId };
 }
 
-export async function handleFailure(tranId, status) {
+export async function handleFailure(tranId: string | undefined, status: string) {
   const order = await Order.findOne({ tranId });
   if (!order) return;
   // A paid order is never downgraded by a late fail or cancel callback.
@@ -76,4 +77,4 @@ export async function handleFailure(tranId, status) {
   if (changed.modifiedCount) await record(order, status);
 }
 
-export const myPayments = (email) => Payment.find({ buyerEmail: email }).sort({ createdAt: -1 }).lean();
+export const myPayments = (email: string) => Payment.find({ buyerEmail: email }).sort({ createdAt: -1 }).lean();

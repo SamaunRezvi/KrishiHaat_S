@@ -1,6 +1,7 @@
 import SSLCommerzPayment from "sslcommerz-lts";
 import { env } from "../../config/env.js";
 import { AppError } from "../../utils/AppError.js";
+import type { Json } from "../../utils/types.js";
 
 function client() {
   if (!env.ssl.storeId || !env.ssl.storePass) throw new AppError(500, "Payment gateway is not configured");
@@ -8,7 +9,7 @@ function client() {
 }
 
 // Callback URLs point at this deployed server, never at the browser app.
-export async function initPayment(order, buyer) {
+export async function initPayment(order: Json, buyer: Json) {
   const base = `${env.serverUrl}/api/payment`;
   const res = await client().init({
     total_amount: order.totalAmount,
@@ -38,6 +39,6 @@ export async function initPayment(order, buyer) {
   return res.GatewayPageURL;
 }
 
-export function validatePayment(valId) {
+export function validatePayment(valId: string) {
   return client().validate({ val_id: valId });
 }
