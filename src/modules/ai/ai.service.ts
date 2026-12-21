@@ -3,6 +3,7 @@ import { env } from "../../config/env.js";
 import { Batch } from "../batch/batch.model.js";
 import { Crop } from "../crop/crop.model.js";
 import { AppError } from "../../utils/AppError.js";
+import type { Json } from "../../utils/types.js";
 
 const ASSISTANT_RULES = `You are the Harvest Assistant of KrishiHaat, a Bangladeshi platform where verified farmer groups sell an upcoming harvest directly to city buyers before it is picked.
 Rules:
@@ -20,7 +21,7 @@ Format: a short "Storage" paragraph of 2 to 3 sentences, then "Recipes" with two
 const PRICE_RULES = `You help farmer groups on KrishiHaat set a fair price per kg in BDT.
 Use only the market data given. Suggest one price and a range, then explain in two short sentences. If there is no data for the crop, say so and give a cautious range based on the season and tell the operator it is a rough estimate. Plain text, no emojis, under 70 words.`;
 
-function model(systemInstruction) {
+function model(systemInstruction: string) {
   if (!env.gemini.apiKey) throw new AppError(503, "The AI assistant is not configured yet");
   return new GoogleGenerativeAI(env.gemini.apiKey).getGenerativeModel({
     model: env.gemini.model,
@@ -29,7 +30,7 @@ function model(systemInstruction) {
 }
 
 // Turns SDK failures into a message the buyer can read.
-function friendly(err) {
+function friendly(err: any) {
   if (err instanceof AppError) return err;
   const text = String(err?.message || "");
   if (err?.status === 429 || /429|quota|rate/i.test(text)) {
@@ -54,7 +55,7 @@ async function openBatchContext() {
   return `Today is ${new Date().toISOString().slice(0, 10)}.\nOPEN BATCHES:\n${rows.join("\n") || "none"}\nCROPS IN CATALOGUE:\n${cropRows.join("\n") || "none"}`;
 }
 
-export async function chat({ message, history = [] }) {
+export async function chat({ message, history = [] }: { message?: string; history?: Json[] }) {
   if (!String(message || "").trim()) throw new AppError(400, "Write a question first");
   if (String(message).length > 600) throw new AppError(400, "Please keep the question under 600 characters");
 
@@ -75,7 +76,7 @@ export async function chat({ message, history = [] }) {
   }
 }
 
-export async function describeBatch({ crop, district, quality, notes }) {
+export async function describeBatch({ crop, district, quality, notes }: Json) {
   if (!String(crop || "").trim()) throw new AppError(400, "Pick a crop first");
   const facts = [
     `Crop: ${crop}`,
@@ -94,7 +95,7 @@ export async function describeBatch({ crop, district, quality, notes }) {
   }
 }
 
-export async function storageTips(batchId) {
+export async function storageTips(batchId: string) {
   const batch = await Batch.findById(batchId).lean();
   if (!batch) throw new AppError(404, "Batch not found");
   try {
@@ -107,7 +108,7 @@ export async function storageTips(batchId) {
   }
 }
 
-export async function priceSuggestion({ cropId, district }) {
+export async function priceSuggestion({ cropId, district }: Json) {
   const crop = await Crop.findById(cropId).lean();
   if (!crop) throw new AppError(400, "Pick a crop first");
 
