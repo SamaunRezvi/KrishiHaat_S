@@ -17,6 +17,6 @@ Copy `.env.example` to `.env`. The Gemini key and the SSLCommerz store credentia
 
 ## Deploying
 
-`vercel.json` and `api/index.js` run the same Express app as a serverless function. Set `CLIENT_URL` to the deployed client origin (CORS) and `SERVER_URL` to this server's public URL so the SSLCommerz success, fail and cancel URLs are not localhost.
+`vercel.json` and `api/index.ts` run the same Express app as a serverless function. Set `CLIENT_URL` to the deployed client origin (CORS) and `SERVER_URL` to this server's public URL so the SSLCommerz success, fail and cancel URLs are not localhost.
 
 The endpoint list is in [../docs/api.md](../docs/api.md).
