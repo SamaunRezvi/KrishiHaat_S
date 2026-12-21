@@ -1,4 +1,5 @@
 import { Router } from "express";
+import mongoose from "mongoose";
 import cropRoutes from "./modules/crop/crop.route.js";
 import batchRoutes from "./modules/batch/batch.route.js";
 import orderRoutes from "./modules/order/order.route.js";
@@ -10,7 +11,10 @@ import userRoutes from "./modules/user/user.route.js";
 
 const router = Router();
 
-router.get("/health", (req, res) => res.json({ ok: true }));
+// Reports the database state too, so a deploy check can tell a dead connection from a dead app.
+router.get("/health", (req, res) =>
+  res.json({ ok: true, database: mongoose.connection.readyState === 1 ? "connected" : "connecting" }),
+);
 router.use("/crops", cropRoutes);
 router.use("/batches", batchRoutes);
 router.use("/orders", orderRoutes);
