@@ -3,10 +3,15 @@ import { Order } from "../order/order.model.js";
 import { Crop } from "../crop/crop.model.js";
 import { AppError } from "../../utils/AppError.js";
 import { validateBatchInput } from "./batch.validation.js";
+import type { Json } from "../../utils/types.js";
 
-const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+interface HasOperator {
+  operatorEmail: string;
+}
 
-const SORTS = {
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const SORTS: Record<string, Record<string, 1 | -1>> = {
   "price-asc": { pricePerKg: 1, _id: -1 },
   "price-desc": { pricePerKg: -1, _id: -1 },
   "harvest-soonest": { harvestDate: 1, _id: -1 },
@@ -14,20 +19,20 @@ const SORTS = {
 };
 
 // Average star rating of each farm, worked out in MongoDB from reviewed orders.
-async function withFarmRatings(batches) {
+async function withFarmRatings<T extends HasOperator>(batches: T[]) {
   const emails = [...new Set(batches.map((b) => b.operatorEmail))];
   if (!emails.length) return batches;
   const rows = await Order.aggregate([
     { $match: { operatorEmail: { $in: emails }, rating: { $exists: true } } },
     { $group: { _id: "$operatorEmail", average: { $avg: "$rating" }, count: { $sum: 1 } } },
   ]);
-  const byEmail = Object.fromEntries(rows.map((r) => [r._id, { average: Math.round(r.average * 10) / 10, count: r.count }]));
+  const byEmail = Object.fromEntries(rows.map((r: { _id: string; average: number; count: number }) => [r._id, { average: Math.round(r.average * 10) / 10, count: r.count }]));
   return batches.map((b) => ({ ...b, farmRating: byEmail[b.operatorEmail] || { average: 0, count: 0 } }));
 }
 
 // Public list: search, filters, sort and pagination all run in MongoDB.
-export async function listBatches(q) {
-  const query = { status: "open" };
+export async function listBatches(q: Json) {
+  const query: Json = { status: "open" };
   if (q.search?.trim()) {
     const rx = new RegExp(escapeRegex(q.search.trim()), "i");
     query.$or = [{ title: rx }, { cropName: rx }];
@@ -47,7 +52,7 @@ export async function listBatches(q) {
   return { batches: await withFarmRatings(batches), total, page, totalPages: Math.ceil(total / limit) };
 }
 
-export async function getBatch(id) {
+export async function getBatch(id: string) {
   const batch = await Batch.findById(id).lean();
   if (!batch) throw new AppError(404, "Batch not found");
   return (await withFarmRatings([batch]))[0];
@@ -55,7 +60,7 @@ export async function getBatch(id) {
 
 const EDITABLE = ["title", "description", "image", "district", "harvestDate", "totalKg", "pricePerKg", "minOrderKg", "deliveryCharge"];
 
-export async function createBatch(operator, body) {
+export async function createBatch(operator: Json, body: Json) {
   validateBatchInput(body);
   if (Number(body.minOrderKg) > Number(body.totalKg)) {
     throw new AppError(400, "Minimum order cannot be more than the total kg");
@@ -77,14 +82,14 @@ export async function createBatch(operator, body) {
   });
 }
 
-async function ownedBatch(id, email) {
+async function ownedBatch(id: string, email: string) {
   const batch = await Batch.findById(id);
   if (!batch) throw new AppError(404, "Batch not found");
   if (batch.operatorEmail !== email) throw new AppError(403, "Forbidden: this is not your batch");
   return batch;
 }
 
-export async function updateBatch(id, email, body) {
+export async function updateBatch(id: string, email: string, body: Json) {
   const batch = await ownedBatch(id, email);
   if (batch.status !== "open") throw new AppError(400, "Only an open batch can be edited");
   validateBatchInput(body, { partial: true });
@@ -95,7 +100,7 @@ export async function updateBatch(id, email, body) {
   const minOrderKg = body.minOrderKg !== undefined ? Number(body.minOrderKg) : batch.minOrderKg;
   if (minOrderKg > totalKg) throw new AppError(400, "Minimum order cannot be more than the total kg");
 
-  for (const key of EDITABLE) if (body[key] !== undefined) batch[key] = body[key];
+  for (const key of EDITABLE) if (body[key] !== undefined) (batch as Json)[key] = body[key];
   if (body.cropId && String(body.cropId) !== String(batch.cropId)) {
     const crop = await Crop.findById(body.cropId);
     if (!crop || !crop.isActive) throw new AppError(400, "Choose an active crop");
@@ -108,7 +113,7 @@ export async function updateBatch(id, email, body) {
   return batch;
 }
 
-export async function deleteBatch(id, email) {
+export async function deleteBatch(id: string, email: string) {
   const batch = await ownedBatch(id, email);
   const paid = await Order.exists({ batchId: batch._id, paymentStatus: { $in: ["paid", "refund_pending"] } });
   if (paid) throw new AppError(409, "This batch has paid orders and cannot be deleted");
@@ -117,9 +122,9 @@ export async function deleteBatch(id, email) {
 }
 
 // open -> dispatched | cancelled, dispatched -> delivered. Everything else is refused.
-const TRANSITIONS = { open: ["dispatched", "cancelled"], dispatched: ["delivered"] };
+const TRANSITIONS: Record<string, string[]> = { open: ["dispatched", "cancelled"], dispatched: ["delivered"] };
 
-export async function changeStatus(id, email, next) {
+export async function changeStatus(id: string, email: string, next: string) {
   const batch = await ownedBatch(id, email);
   if (!TRANSITIONS[batch.status]?.includes(next)) {
     throw new AppError(400, `A ${batch.status} batch cannot be changed to ${next}`);
@@ -135,12 +140,12 @@ export async function changeStatus(id, email, next) {
       { status: "cancelled", paymentStatus: "refund_pending" },
     );
   }
-  batch.status = next;
+  batch.status = next as typeof batch.status;
   await batch.save();
   return batch;
 }
 
-export async function batchOrders(id, email) {
+export async function batchOrders(id: string, email: string) {
   const batch = await ownedBatch(id, email);
   const orders = await Order.find({ batchId: batch._id, paymentStatus: { $in: ["paid", "refund_pending"] } })
     .sort({ createdAt: -1 })

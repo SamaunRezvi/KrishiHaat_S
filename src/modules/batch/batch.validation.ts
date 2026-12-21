@@ -1,10 +1,11 @@
 import { AppError } from "../../utils/AppError.js";
+import type { Json } from "../../utils/types.js";
 
-const isPosInt = (n) => Number.isInteger(n) && n > 0;
+const isPosInt = (n: number) => Number.isInteger(n) && n > 0;
 
 // Shared by create and update. Throws a 400 with the first problem found.
-export function validateBatchInput(b, { partial = false } = {}) {
-  const need = (key) => {
+export function validateBatchInput(b: Json, { partial = false } = {}) {
+  const need = (key: string) => {
     if (!partial && (b[key] === undefined || b[key] === "")) throw new AppError(400, `${key} is required`);
     return b[key] !== undefined && b[key] !== "";
   };
