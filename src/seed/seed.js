@@ -12,14 +12,14 @@ const img = (word) => `/crops/${word}.svg`;
 const days = (n) => new Date(Date.now() + n * 86400000);
 
 const cropData = [
-  { name: "Himsagar Mango", category: "Fruit", season: "May to July", word: "mango", description: "Sweet, fibre-free mango from the Barind region." },
+  { name: "Himsagar Mango", category: "Fruit", season: "May to July", word: "mango", description: "Sweet, fibre-free mango with a rich aroma." },
   { name: "Lychee", category: "Fruit", season: "June", word: "lychee", description: "Juicy Bombai and China-3 lychee, picked at first ripeness." },
   { name: "Chinigura Rice", category: "Rice & Grain", season: "November to December", word: "rice", description: "Small grain aromatic rice for polao and payesh." },
   { name: "Sundarbans Honey", category: "Honey & Dairy", season: "April to May", word: "honey", description: "Raw wild honey collected by licensed honey gatherers." },
   { name: "Hilsa", category: "Fish", season: "August to October", word: "hilsa", description: "Fresh river hilsa, iced on the boat." },
-  { name: "Green Chilli", category: "Spice", season: "December to March", word: "chilli", description: "Sharp green chilli from Bogura fields." },
+  { name: "Green Chilli", category: "Spice", season: "December to March", word: "chilli", description: "Sharp, fresh green chilli picked at first ripeness." },
   { name: "Brinjal", category: "Vegetable", season: "October to February", word: "brinjal", description: "Long purple brinjal, picked the morning it ships." },
-  { name: "Guava", category: "Fruit", season: "August to October", word: "guava", description: "Crunchy Kazi guava from Pirojpur orchards." },
+  { name: "Guava", category: "Fruit", season: "August to October", word: "guava", description: "Crunchy Kazi guava with a mild sweet taste." },
 ];
 
 const batchData = [
