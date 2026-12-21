@@ -1,11 +1,14 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import { env } from "./config/env.js";
 import { connectDB } from "./config/db.js";
 import { notFound, errorHandler } from "./middlewares/error.js";
 import routes from "./routes.js";
 
 const app = express();
+
+app.use(helmet());
 
 app.use(
   cors({
