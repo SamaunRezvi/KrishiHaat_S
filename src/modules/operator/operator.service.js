@@ -1,4 +1,5 @@
 import { Batch } from "../batch/batch.model.js";
+import { Order } from "../order/order.model.js";
 import { Payment } from "../payment/payment.model.js";
 
 export function myBatches(email) {
@@ -33,4 +34,12 @@ export async function operatorStats(email) {
     kgSold: b.kgSold || 0,
     revenue: revenueAgg[0]?.revenue || 0,
   };
+}
+
+// Latest paid orders across all of this operator's batches.
+export function recentOrders(email) {
+  return Order.find({ operatorEmail: email, paymentStatus: { $in: ["paid", "refund_pending"] } })
+    .sort({ createdAt: -1 })
+    .limit(8)
+    .lean();
 }
