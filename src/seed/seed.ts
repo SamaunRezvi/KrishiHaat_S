@@ -8,8 +8,8 @@ import { Batch } from "../modules/batch/batch.model.js";
 import { Order } from "../modules/order/order.model.js";
 import { Payment } from "../modules/payment/payment.model.js";
 
-const img = (word) => `/crops/${word}.svg`;
-const days = (n) => new Date(Date.now() + n * 86400000);
+const img = (word: string, _n?: number) => `/crops/${word}.svg`;
+const days = (n: number) => new Date(Date.now() + n * 86400000);
 
 const cropData = [
   { name: "Himsagar Mango", category: "Fruit", season: "May to July", word: "mango", description: "Sweet, fibre-free mango with a rich aroma." },
@@ -57,13 +57,13 @@ async function run() {
   const crops = await Crop.insertMany(
     cropData.map((c, i) => ({ name: c.name, category: c.category, season: c.season, description: c.description, image: img(c.word, i + 1) })),
   );
-  const cropByName = Object.fromEntries(crops.map((c) => [c.name, c]));
-  const wordByName = Object.fromEntries(cropData.map((c) => [c.name, c.word]));
+  const cropByName: Record<string, any> = Object.fromEntries(crops.map((c) => [c.name, c]));
+  const wordByName: Record<string, string> = Object.fromEntries(cropData.map((c) => [c.name, c.word]));
 
   const batches = await Batch.insertMany(
     batchData.map(([crop, title, district, d, totalKg, availableKg, pricePerKg, minOrderKg, deliveryCharge, status, op], i) => {
       const c = cropByName[crop];
-      const o = operators[op];
+      const o = (operators as any[])[op as number];
       return {
         cropId: c._id,
         cropName: c.name,
@@ -72,7 +72,7 @@ async function run() {
         description: `${c.description} Grown in ${district}, packed on the day of harvest and handed to our courier partner. Orders close on the harvest date.`,
         image: img(wordByName[crop], 20 + i),
         district,
-        harvestDate: days(d),
+        harvestDate: days(Number(d)),
         totalKg,
         availableKg,
         pricePerKg,
