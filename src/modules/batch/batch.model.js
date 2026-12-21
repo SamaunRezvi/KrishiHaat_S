@@ -25,4 +25,9 @@ const batchSchema = new mongoose.Schema(
   { timestamps: { createdAt: true, updatedAt: false } },
 );
 
+// Matches the public list: open batches by district, category and newest first.
+batchSchema.index({ status: 1, category: 1, district: 1, createdAt: -1 });
+batchSchema.index({ status: 1, pricePerKg: 1 });
+batchSchema.index({ status: 1, harvestDate: 1 });
+
 export const Batch = mongoose.models.Batch || mongoose.model("Batch", batchSchema);
