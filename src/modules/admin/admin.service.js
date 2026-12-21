@@ -3,8 +3,14 @@ import { Batch } from "../batch/batch.model.js";
 import { Payment } from "../payment/payment.model.js";
 import { AppError } from "../../utils/AppError.js";
 
-export function listUsers({ role }) {
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export function listUsers({ role, search }) {
   const query = ["user", "operator", "admin"].includes(role) ? { role } : {};
+  if (search?.trim()) {
+    const rx = new RegExp(escapeRegex(search.trim()), "i");
+    query.$or = [{ name: rx }, { email: rx }, { farmName: rx }];
+  }
   return User.find(query).sort({ createdAt: -1 }).lean();
 }
 
@@ -22,8 +28,12 @@ export function listBatches({ status }) {
   return Batch.find(query).sort({ createdAt: -1 }).lean();
 }
 
-export async function listPayments({ status }) {
+export async function listPayments({ status, search }) {
   const query = ["VALID", "FAILED", "CANCELLED"].includes(status) ? { status } : {};
+  if (search?.trim()) {
+    const rx = new RegExp(escapeRegex(search.trim()), "i");
+    query.$or = [{ tranId: rx }, { buyerEmail: rx }, { operatorEmail: rx }, { cropName: rx }];
+  }
   const [payments, revenue] = await Promise.all([
     Payment.find(query).sort({ createdAt: -1 }).lean(),
     Payment.aggregate([{ $match: { status: "VALID" } }, { $group: { _id: null, total: { $sum: "$amount" } } }]),
