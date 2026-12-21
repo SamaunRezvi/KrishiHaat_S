@@ -106,6 +106,8 @@ async function run() {
         deliveryAddress: buyer.address || "House 12, Road 4", deliveryDistrict: buyer.district || "Dhaka",
         quantityKg: kg, pricePerKg: b.pricePerKg, deliveryCharge: b.deliveryCharge, totalAmount,
         status, paymentStatus: "paid", tranId,
+        ...(status === "delivered" && idx === 0 ? { rating: 5, review: "Fresh and well packed. Arrived on the promised day.", reviewedAt: new Date() } : {}),
+        ...(status === "delivered" && idx === 1 ? { rating: 4, review: "Good quality, delivery was a little late.", reviewedAt: new Date() } : {}),
       });
       orders.push(order);
       payments.push({
