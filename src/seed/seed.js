@@ -8,7 +8,7 @@ import { Batch } from "../modules/batch/batch.model.js";
 import { Order } from "../modules/order/order.model.js";
 import { Payment } from "../modules/payment/payment.model.js";
 
-const img = (word, n) => `https://loremflickr.com/800/600/${word}?lock=${n}`;
+const img = (word) => `/crops/${word}.svg`;
 const days = (n) => new Date(Date.now() + n * 86400000);
 
 const cropData = [
@@ -16,9 +16,9 @@ const cropData = [
   { name: "Lychee", category: "Fruit", season: "June", word: "lychee", description: "Juicy Bombai and China-3 lychee, picked at first ripeness." },
   { name: "Chinigura Rice", category: "Rice & Grain", season: "November to December", word: "rice", description: "Small grain aromatic rice for polao and payesh." },
   { name: "Sundarbans Honey", category: "Honey & Dairy", season: "April to May", word: "honey", description: "Raw wild honey collected by licensed honey gatherers." },
-  { name: "Hilsa", category: "Fish", season: "August to October", word: "fish", description: "Fresh river hilsa, iced on the boat." },
-  { name: "Green Chilli", category: "Spice", season: "December to March", word: "chili", description: "Sharp green chilli from Bogura fields." },
-  { name: "Brinjal", category: "Vegetable", season: "October to February", word: "eggplant", description: "Long purple brinjal, picked the morning it ships." },
+  { name: "Hilsa", category: "Fish", season: "August to October", word: "hilsa", description: "Fresh river hilsa, iced on the boat." },
+  { name: "Green Chilli", category: "Spice", season: "December to March", word: "chilli", description: "Sharp green chilli from Bogura fields." },
+  { name: "Brinjal", category: "Vegetable", season: "October to February", word: "brinjal", description: "Long purple brinjal, picked the morning it ships." },
   { name: "Guava", category: "Fruit", season: "August to October", word: "guava", description: "Crunchy Kazi guava from Pirojpur orchards." },
 ];
 
@@ -33,6 +33,9 @@ const batchData = [
   ["Green Chilli", "Bogura green chilli, first picking", "Bogura", 8, 600, 410, 90, 5, 100, "open", 0],
   ["Brinjal", "Jashore long brinjal", "Jashore", 5, 700, 700, 55, 5, 100, "open", 1],
   ["Guava", "Pirojpur Kazi guava", "Pirojpur", 18, 900, 760, 75, 5, 120, "open", 1],
+  ["Himsagar Mango", "Naogaon Himsagar, premium grade", "Naogaon", 24, 900, 900, 135, 5, 150, "open", 1],
+  ["Brinjal", "Bogura round brinjal, organic", "Bogura", 7, 400, 230, 60, 5, 100, "open", 0],
+  ["Green Chilli", "Jhenaidah chilli, extra hot", "Jhenaidah", 11, 350, 350, 95, 5, 100, "open", 1],
   ["Lychee", "Rangpur lychee, bulk lot", "Rangpur", -3, 600, 120, 160, 10, 150, "dispatched", 0],
   ["Himsagar Mango", "Satkhira Himsagar, second lot", "Satkhira", -2, 400, 0, 125, 5, 150, "dispatched", 1],
   ["Sundarbans Honey", "Bagerhat spring honey", "Bagerhat", -20, 200, 40, 900, 1, 100, "delivered", 1],
