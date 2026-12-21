@@ -1,13 +1,20 @@
-export function notFound(req, res) {
+import type { NextFunction, Request, Response } from "express";
+
+export function notFound(req: Request, res: Response) {
   res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
 }
 
-// eslint-disable-next-line no-unused-vars
-export function errorHandler(err, req, res, next) {
+interface HttpError extends Error {
+  status?: number;
+  code?: number;
+  errors?: Record<string, { message: string }>;
+}
+
+export function errorHandler(err: HttpError, req: Request, res: Response, next: NextFunction) {
   let status = err.status || 500;
   let message = err.message || "Something went wrong";
 
-  if (err.name === "ValidationError") {
+  if (err.name === "ValidationError" && err.errors) {
     status = 400;
     message = Object.values(err.errors).map((e) => e.message).join(", ");
   } else if (err.name === "CastError") {

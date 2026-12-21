@@ -1,13 +1,13 @@
 import mongoose from "mongoose";
 import { env } from "./env.js";
 
-let connecting;
+let connecting: Promise<typeof mongoose> | undefined;
 
 // Cached so a serverless host reuses the connection between calls.
 export function connectDB() {
   if (mongoose.connection.readyState === 1) return Promise.resolve(mongoose);
   if (!connecting) {
-    connecting = mongoose.connect(env.mongoUri).catch((err) => {
+    connecting = mongoose.connect(env.mongoUri as string).catch((err) => {
       connecting = undefined;
       throw err;
     });

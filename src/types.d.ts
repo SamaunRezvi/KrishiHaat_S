@@ -9,7 +9,7 @@ declare module "sslcommerz-lts" {
 
 declare namespace Express {
   interface Request {
-    user?: { email: string };
+    user: { email: string };
     dbUser?: any;
   }
 }

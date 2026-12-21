@@ -11,7 +11,7 @@ connectDB()
     process.on("SIGTERM", stop);
     process.on("SIGINT", stop);
   })
-  .catch((err) => {
+  .catch((err: Error) => {
     console.error("Database connection failed:", err.message);
     process.exit(1);
   });
