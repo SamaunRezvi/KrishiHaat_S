@@ -23,5 +23,6 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",
     "sslcommerz-lts": "^1.2.0"
-  }
+  },
+  "description": "KrishiHaat REST API: batches, orders, SSLCommerz payments and Gemini assistant"
 }
