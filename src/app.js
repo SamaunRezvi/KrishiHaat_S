@@ -1,0 +1,39 @@
+import express from "express";
+import cors from "cors";
+import { env } from "./config/env.js";
+import { connectDB } from "./config/db.js";
+import { notFound, errorHandler } from "./middlewares/error.js";
+import routes from "./routes.js";
+
+const app = express();
+
+app.use(
+  cors({
+    origin(origin, cb) {
+      // Server-to-server calls and the SSLCommerz callbacks have no Origin header.
+      if (!origin || env.clientUrls.includes(origin.replace(/\/$/, ""))) return cb(null, true);
+      cb(new Error("Origin not allowed by CORS"));
+    },
+    credentials: true,
+  }),
+);
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true }));
+
+app.get("/", (req, res) => res.json({ name: "KrishiHaat API", status: "ok" }));
+
+// Make sure the database is connected before any /api route runs.
+app.use("/api", async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+app.use("/api", routes);
+
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;

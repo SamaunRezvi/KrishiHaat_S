@@ -1,0 +1,26 @@
+import "dotenv/config";
+
+const required = ["MONGODB_URI", "JWT_SECRET"];
+for (const key of required) {
+  if (!process.env[key]) console.warn(`Missing env variable: ${key}`);
+}
+
+export const env = {
+  port: Number(process.env.PORT) || 5000,
+  mongoUri: process.env.MONGODB_URI,
+  jwtSecret: process.env.JWT_SECRET,
+  clientUrls: (process.env.CLIENT_URL || "http://localhost:3000")
+    .split(",")
+    .map((u) => u.trim().replace(/\/$/, ""))
+    .filter(Boolean),
+  serverUrl: (process.env.SERVER_URL || "http://localhost:5000").replace(/\/$/, ""),
+  ssl: {
+    storeId: process.env.SSL_STORE_ID,
+    storePass: process.env.SSL_STORE_PASS,
+    isLive: process.env.SSL_IS_LIVE === "true",
+  },
+  gemini: {
+    apiKey: process.env.GEMINI_API_KEY,
+    model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
+  },
+};
