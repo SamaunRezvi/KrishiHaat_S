@@ -1,3 +1,4 @@
+import type { Request, Response } from "express";
 import { Router } from "express";
 import { verifyToken, verifyAnyUser } from "../../middlewares/auth.js";
 import { User } from "./user.model.js";
@@ -5,10 +6,10 @@ import { AppError } from "../../utils/AppError.js";
 
 const router = Router();
 
-router.get("/me", verifyToken, verifyAnyUser, (req, res) => res.json(req.dbUser));
+router.get("/me", verifyToken, verifyAnyUser, (req: Request, res: Response) => res.json(req.dbUser));
 
 // Role, email and verification can never be changed from here.
-router.patch("/me", verifyToken, verifyAnyUser, async (req, res) => {
+router.patch("/me", verifyToken, verifyAnyUser, async (req: Request, res: Response) => {
   const { name, phone, image, farmName } = req.body;
   if (name !== undefined && String(name).trim().length < 2) throw new AppError(400, "Name must be at least 2 characters");
   if (phone && !/^(\+?88)?01[3-9]\d{8}$/.test(String(phone).replace(/[\s-]/g, ""))) {
