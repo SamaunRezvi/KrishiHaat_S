@@ -33,6 +33,8 @@ function model(systemInstruction: string) {
 function friendly(err: any) {
   if (err instanceof AppError) return err;
   const text = String(err?.message || "");
+  // Keep the provider's reason in the server log, since the reply to the buyer stays generic.
+  console.error("Gemini request failed:", err?.status ?? "", text.slice(0, 300));
   if (err?.status === 429 || /429|quota|rate/i.test(text)) {
     return new AppError(429, "The assistant is busy right now (free limit reached). Please try again in a minute.");
   }
