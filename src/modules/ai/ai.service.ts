@@ -21,12 +21,26 @@ Format: a short "Storage" paragraph of 2 to 3 sentences, then "Recipes" with two
 const PRICE_RULES = `You help farmer groups on KrishiHaat set a fair price per kg in BDT.
 Use only the market data given. Suggest one price and a range, then explain in two short sentences. If there is no data for the crop, say so and give a cautious range based on the season and tell the operator it is a rough estimate. Plain text, no emojis, under 70 words.`;
 
-function model(systemInstruction: string) {
+const FALLBACK_MODEL = "gemini-3.5-flash-lite";
+
+function model(systemInstruction: string, name = env.gemini.model) {
   if (!env.gemini.apiKey) throw new AppError(503, "The AI assistant is not configured yet");
   return new GoogleGenerativeAI(env.gemini.apiKey).getGenerativeModel({
-    model: env.gemini.model,
+    model: name,
     systemInstruction,
   });
+}
+
+// Google retires model names for new keys, so a retired GEMINI_MODEL retries once on the current one.
+async function withFallback<T>(run: (name: string) => Promise<T>): Promise<T> {
+  try {
+    return await run(env.gemini.model);
+  } catch (err: any) {
+    const gone = err?.status === 404 || /\b404\b|no longer available|not found/i.test(String(err?.message || ""));
+    if (!gone || env.gemini.model === FALLBACK_MODEL) throw err;
+    console.warn(`Gemini model ${env.gemini.model} is unavailable, retrying with ${FALLBACK_MODEL}`);
+    return run(FALLBACK_MODEL);
+  }
 }
 
 // Turns SDK failures into a message the buyer can read.
@@ -70,9 +84,12 @@ export async function chat({ message, history = [] }: { message?: string; histor
   while (past.length && past[0].role !== "user") past.shift();
 
   try {
-    const session = model(`${ASSISTANT_RULES}\n\n${context}`).startChat({ history: past });
-    const result = await session.sendMessage(String(message).trim());
-    return { reply: result.response.text() };
+    const reply = await withFallback(async (name) => {
+      const session = model(`${ASSISTANT_RULES}\n\n${context}`, name).startChat({ history: past });
+      const result = await session.sendMessage(String(message).trim());
+      return result.response.text();
+    });
+    return { reply };
   } catch (err) {
     throw friendly(err);
   }
@@ -90,7 +107,7 @@ export async function describeBatch({ crop, district, quality, notes }: Json) {
     .join("\n");
 
   try {
-    const result = await model(WRITER_RULES).generateContent(facts);
+    const result = await withFallback((name) => model(WRITER_RULES, name).generateContent(facts));
     return { description: result.response.text().trim() };
   } catch (err) {
     throw friendly(err);
@@ -101,8 +118,10 @@ export async function storageTips(batchId: string) {
   const batch = await Batch.findById(batchId).lean();
   if (!batch) throw new AppError(404, "Batch not found");
   try {
-    const result = await model(TIPS_RULES).generateContent(
-      `Crop: ${batch.cropName} (${batch.category}). Grown in ${batch.district}. Harvest date ${batch.harvestDate.toISOString().slice(0, 10)}.`,
+    const result = await withFallback((name) =>
+      model(TIPS_RULES, name).generateContent(
+        `Crop: ${batch.cropName} (${batch.category}). Grown in ${batch.district}. Harvest date ${batch.harvestDate.toISOString().slice(0, 10)}.`,
+      ),
     );
     return { tips: result.response.text().trim() };
   } catch (err) {
@@ -123,8 +142,10 @@ export async function priceSuggestion({ cropId, district }: Json) {
     : "No batches of this crop on KrishiHaat yet.";
 
   try {
-    const result = await model(PRICE_RULES).generateContent(
-      `Crop: ${crop.name}. Season: ${crop.season}. District: ${district || "not given"}. Market data: ${market}`,
+    const result = await withFallback((name) =>
+      model(PRICE_RULES, name).generateContent(
+        `Crop: ${crop.name}. Season: ${crop.season}. District: ${district || "not given"}. Market data: ${market}`,
+      ),
     );
     return { suggestion: result.response.text().trim(), market: similar[0] || null };
   } catch (err) {
