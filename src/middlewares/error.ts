@@ -7,6 +7,7 @@ export function notFound(req: Request, res: Response) {
 interface HttpError extends Error {
   status?: number;
   code?: number;
+  detail?: string;
   errors?: Record<string, { message: string }>;
 }
 
@@ -26,5 +27,5 @@ export function errorHandler(err: HttpError, req: Request, res: Response, next: 
   }
 
   if (status >= 500) console.error(err);
-  res.status(status).json({ message });
+  res.status(status).json(err.detail ? { message, detail: err.detail } : { message });
 }

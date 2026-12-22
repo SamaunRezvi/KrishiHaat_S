@@ -36,9 +36,9 @@ function friendly(err: any) {
   // Keep the provider's reason in the server log, since the reply to the buyer stays generic.
   console.error("Gemini request failed:", err?.status ?? "", text.slice(0, 300));
   if (err?.status === 429 || /429|quota|rate/i.test(text)) {
-    return new AppError(429, "The assistant is busy right now (free limit reached). Please try again in a minute.");
+    return new AppError(429, "The assistant is busy right now (free limit reached). Please try again in a minute.", text.slice(0, 300));
   }
-  return new AppError(502, "The assistant could not answer right now. Please try again.");
+  return new AppError(502, "The assistant could not answer right now. Please try again.", text.slice(0, 300));
 }
 
 async function openBatchContext() {
