@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "main": "src/server.js",
+  "main": "src/server.ts",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
@@ -23,7 +23,8 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",
-    "sslcommerz-lts": "^1.2.0"
+    "sslcommerz-lts": "^1.2.0",
+    "tsx": "^4.23.16"
   },
   "description": "KrishiHaat REST API: batches, orders, SSLCommerz payments and Gemini assistant",
   "devDependencies": {
@@ -31,7 +32,6 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.12",
-    "tsx": "^4.23.16",
     "typescript": "^7.1.2"
   }
 }
