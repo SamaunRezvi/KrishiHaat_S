@@ -20,8 +20,9 @@ export const env = {
     .filter(Boolean),
   serverUrl: (process.env.SERVER_URL || "http://localhost:5000").replace(/\/$/, ""),
   ssl: {
-    storeId: process.env.SSL_STORE_ID,
-    storePass: process.env.SSL_STORE_PASS,
+    // Trimmed because a pasted secret often carries a trailing space or quotes.
+    storeId: process.env.SSL_STORE_ID?.trim().replace(/^["']|["']$/g, ""),
+    storePass: process.env.SSL_STORE_PASS?.trim().replace(/^["']|["']$/g, ""),
     isLive: process.env.SSL_IS_LIVE === "true",
   },
   gemini: {
