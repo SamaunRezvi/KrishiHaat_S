@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { env } from "./config/env.js";
+import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
 import { notFound, errorHandler } from "./middlewares/error.js";
 import routes from "./routes.js";
@@ -24,6 +25,11 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/", (req, res) => res.json({ name: "KrishiHaat API", status: "ok" }));
+
+// Answers without touching the database, so a deploy check can tell a dead connection from a dead app.
+app.get("/api/health", (req, res) =>
+  res.json({ ok: true, database: mongoose.connection.readyState === 1 ? "connected" : "disconnected" }),
+);
 
 // Make sure the database is connected before any /api route runs.
 app.use("/api", async (req, res, next) => {
