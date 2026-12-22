@@ -4,6 +4,9 @@ REST API for KrishiHaat, a farm-to-home harvest pre-order platform for Banglades
 
 The front end lives in the companion repository, [KrishiHaat_C](https://github.com/SamaunRezvi/KrishiHaat_C).
 
+- Live API: https://krishihaat-s.onrender.com/api (health check at `/api/health`)
+- Live site: https://krishihaat-phi.vercel.app
+
 ## Demo accounts
 
 Created by the client repository's seed script (BetterAuth owns the user collection and password hashing). Testing only.
