@@ -35,7 +35,12 @@ export async function initPayment(order: Json, buyer: Json) {
     ship_postcode: "1000",
     ship_country: "Bangladesh",
   });
-  if (!res?.GatewayPageURL) throw new AppError(502, "Could not start the payment. Please try again.");
+  if (!res?.GatewayPageURL) {
+    // The gateway explains a refusal (wrong store id, bad amount), so keep it in the log and the reply.
+    const reason = String(res?.failedreason || "").slice(0, 160);
+    console.error("SSLCommerz init refused:", res?.status, reason);
+    throw new AppError(502, reason ? `Could not start the payment: ${reason}` : "Could not start the payment. Please try again.");
+  }
   return res.GatewayPageURL;
 }
 
