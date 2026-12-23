@@ -114,6 +114,23 @@ test("only an admin can make an admin, and only from a buyer account", async () 
   assert.equal((await app.call(`/admin/users/${b2._id}/make-admin`, { method: "PATCH", token: admin() })).status, 409);
 });
 
+test("admins can remove another admin but not themselves", async () => {
+  const b2 = await User.findOne({ email: "buyer2@test.dev" });
+  const adminUser = await User.findOne({ email: "admin@test.dev" });
+  assert.equal(b2.role, "admin");
+  assert.equal((await app.call(`/admin/users/${b2._id}/remove-admin`, { method: "PATCH", token: buyer() })).status, 403);
+  assert.equal((await app.call(`/admin/users/${adminUser._id}/remove-admin`, { method: "PATCH", token: admin() })).status, 400);
+  const res = await app.call(`/admin/users/${b2._id}/remove-admin`, { method: "PATCH", token: admin() });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.role, "user");
+  assert.equal(res.body.notifications, undefined);
+  // The admin notices are gone and the account is a buyer again.
+  const items = (await app.call("/notifications", { token: buyer2() })).body.items;
+  assert.deepEqual(items.map((n: any) => n.type), ["admin_removed"]);
+  assert.equal((await app.call("/admin/stats", { token: buyer2() })).status, 403);
+  assert.equal((await app.call(`/admin/users/${b2._id}/remove-admin`, { method: "PATCH", token: admin() })).status, 400);
+});
+
 test("only the latest 50 notices are kept", async () => {
   for (let i = 0; i < 55; i++) await notify.notifyEmail("buyer@test.dev", "user", { type: "bulk", title: `n${i}`, message: "m" });
   const items = (await app.call("/notifications", { token: buyer() })).body.items;

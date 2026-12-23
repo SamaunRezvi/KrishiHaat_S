@@ -50,6 +50,24 @@ export async function makeAdmin(id: string, by: string) {
   return User.findById(id).lean();
 }
 
+// Turns an admin back into a buyer. An admin cannot remove their own access, so at least one admin always remains.
+export async function removeAdmin(id: string, actorId: string, by: string) {
+  const user = await User.findById(id);
+  if (!user) throw new AppError(404, "User not found");
+  if (user.role !== "admin") throw new AppError(400, "This account is not an admin");
+  if (String(user._id) === actorId) throw new AppError(400, "You cannot remove your own admin access");
+  user.role = "user";
+  user.set("notifications", []);
+  await user.save();
+  await notifyEmail(user.email, "user", {
+    type: "admin_removed",
+    title: "Admin access removed",
+    message: `${by} removed admin access from your account. You can still order as a buyer.`,
+    link: "/dashboard/user",
+  });
+  return User.findById(id).lean();
+}
+
 export function listBatches({ status }: { status?: string }) {
   const query: Json = ["open", "dispatched", "delivered", "cancelled"].includes(status ?? "") ? { status } : {};
   return Batch.find(query).sort({ createdAt: -1 }).lean();

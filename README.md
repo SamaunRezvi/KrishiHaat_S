@@ -30,7 +30,7 @@ Created by the client repository's seed script (BetterAuth owns the user collect
 - Operator and admin statistics with MongoDB aggregation pipelines.
 - Google Gemini (key stays on the server): harvest assistant chat, batch description writer, price suggestion and storage tips. AI routes are rate limited.
 - Notifications: `GET /api/notifications`, `PATCH /api/notifications/:id/read` and `PATCH /api/notifications/read-all`. A notice is delivered by email and role together, so one role never sees another role's notices. They are kept on the user document (newest 50, never returned by user or admin lists), so the project still has 5 collections.
-- Admin promotion: `PATCH /api/admin/users/:id/make-admin` turns a buyer into an admin. There is no admin sign up route.
+- Admin promotion: `PATCH /api/admin/users/:id/make-admin` turns a buyer into an admin and `PATCH /api/admin/users/:id/remove-admin` turns an admin back into a buyer (an admin cannot remove their own access). There is no admin sign up route.
 - Helmet, CORS limited to `CLIENT_URL`, and a `/api/health` endpoint.
 
 Collections: `users` (BetterAuth user collection), `crops`, `batches`, `orders`, `payments`. Ratings and reviews are stored on the order.
