@@ -8,6 +8,8 @@ const batchSchema = new mongoose.Schema(
     cropName: { type: String, required: true },
     category: { type: String, required: true },
     title: { type: String, required: true, trim: true },
+    // Optional Bangla title shown when the site is switched to Bangla.
+    titleBn: { type: String, trim: true, default: "" },
     description: { type: String, required: true, trim: true },
     image: { type: String, required: true, trim: true },
     district: { type: String, required: true },

@@ -44,6 +44,27 @@ const batchData = [
   ["Hilsa", "Barishal hilsa, storm hit", "Barishal", -5, 300, 300, 1700, 2, 250, "cancelled", 1],
 ];
 
+// Bangla titles for the demo batches.
+const titleBn: Record<string, string> = {
+  "Rajshahi Himsagar Mango, early harvest": "রাজশাহীর হিমসাগর আম, আগাম ফলন",
+  "Chapainawabganj Himsagar, tree-ripened": "চাঁপাইনবাবগঞ্জের হিমসাগর, গাছপাকা",
+  "Dinajpur Bombai Lychee, 20 kg crates": "দিনাজপুরের বোম্বাই লিচু, ২০ কেজির ক্রেট",
+  "Kurigram Chinigura, new crop": "কুড়িগ্রামের চিনিগুঁড়া চাল, নতুন ফসল",
+  "Khulna Sundarbans wild honey": "খুলনার সুন্দরবনের বুনো মধু",
+  "Chandpur Padma hilsa, iced": "চাঁদপুরের পদ্মার ইলিশ, বরফে রাখা",
+  "Bogura green chilli, first picking": "বগুড়ার কাঁচা মরিচ, প্রথম তোলা",
+  "Jashore long brinjal": "যশোরের লম্বা বেগুন",
+  "Pirojpur Kazi guava": "পিরোজপুরের কাজী পেয়ারা",
+  "Naogaon Himsagar, premium grade": "নওগাঁর হিমসাগর, প্রিমিয়াম মান",
+  "Bogura round brinjal, organic": "বগুড়ার গোল বেগুন, জৈব চাষের",
+  "Jhenaidah chilli, extra hot": "ঝিনাইদহের কাঁচা মরিচ, বেশি ঝাল",
+  "Rangpur lychee, bulk lot": "রংপুরের লিচু, বড় লট",
+  "Satkhira Himsagar, second lot": "সাতক্ষীরার হিমসাগর, দ্বিতীয় লট",
+  "Bagerhat spring honey": "বাগেরহাটের বসন্তের মধু",
+  "Thakurgaon Chinigura, last season": "ঠাকুরগাঁওয়ের চিনিগুঁড়া চাল, গত মৌসুমের",
+  "Barishal hilsa, storm hit": "বরিশালের ইলিশ, ঝড়ে ক্ষতিগ্রস্ত",
+};
+
 async function run() {
   await connectDB();
 
@@ -70,6 +91,7 @@ async function run() {
         cropName: c.name,
         category: c.category,
         title,
+        titleBn: titleBn[title as string] || "",
         description: `${c.description} Grown in ${district}, packed on the day of harvest and handed to our courier partner. Orders close on the harvest date.`,
         image: img(wordByName[crop], 20 + i),
         district,

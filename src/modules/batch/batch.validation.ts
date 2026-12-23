@@ -13,6 +13,9 @@ export function validateBatchInput(b: Json, { partial = false } = {}) {
   for (const key of ["title", "description", "image", "district"]) {
     if (need(key) && typeof b[key] !== "string") throw new AppError(400, `${key} must be text`);
   }
+  if (b.titleBn !== undefined && (typeof b.titleBn !== "string" || b.titleBn.length > 120)) {
+    throw new AppError(400, "titleBn must be text of at most 120 characters");
+  }
   if (need("harvestDate")) {
     const d = new Date(b.harvestDate);
     if (Number.isNaN(d.getTime())) throw new AppError(400, "harvestDate is not a valid date");

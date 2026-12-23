@@ -35,7 +35,7 @@ export async function listBatches(q: Json) {
   const query: Json = { status: "open" };
   if (q.search?.trim()) {
     const rx = new RegExp(escapeRegex(q.search.trim()), "i");
-    query.$or = [{ title: rx }, { cropName: rx }];
+    query.$or = [{ title: rx }, { titleBn: rx }, { cropName: rx }];
   }
   if (q.category) query.category = q.category;
   if (q.district) query.district = q.district;
@@ -58,7 +58,7 @@ export async function getBatch(id: string) {
   return (await withFarmRatings([batch]))[0];
 }
 
-const EDITABLE = ["title", "description", "image", "district", "harvestDate", "totalKg", "pricePerKg", "minOrderKg", "deliveryCharge"];
+const EDITABLE = ["title", "titleBn", "description", "image", "district", "harvestDate", "totalKg", "pricePerKg", "minOrderKg", "deliveryCharge"];
 
 export async function createBatch(operator: Json, body: Json) {
   validateBatchInput(body);
