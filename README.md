@@ -1,4 +1,4 @@
-![KrishiHaat animated banner: a 3D farm island with a paddy field, mango trees, a harvest basket and a delivery van, beside the four order steps](docs/readme-hero.svg)
+![KrishiHaat animated banner: a 3D farm island with a paddy field, mango trees, a scarecrow, a harvest basket and a delivery van, beside the four order steps](docs/readme-hero.svg)
 
 <div align="center">
 
@@ -28,11 +28,11 @@ REST API for KrishiHaat, a farm-to-home harvest pre-order platform for Banglades
 
 <div align="center">
 
-![A real 3D render of the KrishiHaat farm turning slowly: paddy field, river with a boat, mango trees, farmhouse, harvest basket, delivery van and crates of mango](docs/readme-3d-tour.webp)
+![A real 3D render of the KrishiHaat farm turning slowly: paddy field, river with a boat, mango trees, farmhouse, scarecrow, harvest basket, delivery van and crates of mango](docs/readme-3d-tour.webp)
 
 </div>
 
-A real 3D scene of the farm this API serves, built with Three.js and rendered frame by frame. The four floating pins stand for the four steps every order passes through on this server: choose, pre-order, pay and deliver.
+A real 3D scene of the farm this API serves, built with Three.js and rendered frame by frame: the paddy, the river, the mango trees, the scarecrow, the harvest basket and the delivery van.
 
 ## How a payment moves through the server
 
