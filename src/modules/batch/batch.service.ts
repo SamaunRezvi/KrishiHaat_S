@@ -18,6 +18,9 @@ const SORTS: Record<string, Record<string, 1 | -1>> = {
   "harvest-soonest": { harvestDate: 1, _id: -1 },
   latest: { createdAt: -1, _id: -1 },
 };
+// Other common spellings of the same sort, so a hand-typed URL still works.
+SORTS["harvest-asc"] = SORTS["harvest-soonest"];
+SORTS.harvest = SORTS["harvest-soonest"];
 
 // Average star rating of each farm, worked out in MongoDB from reviewed orders.
 async function withFarmRatings<T extends HasOperator>(batches: T[]) {

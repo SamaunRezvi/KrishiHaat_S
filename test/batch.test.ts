@@ -94,6 +94,10 @@ test("search, filter, sort and pagination run on the server", async () => {
   assert.equal(page1.body.batches[0].pricePerKg, 50);
   const page2 = await app.call("/batches?search=pagination&sort=price-asc&limit=9&page=2");
   assert.equal(page2.body.batches.length, 3);
+  for (const sort of ["harvest-soonest", "harvest-asc"]) {
+    const dates = (await app.call(`/batches?sort=${sort}&limit=50`)).body.batches.map((b: any) => +new Date(b.harvestDate));
+    assert.ok(dates.every((d: number, i: number) => i === 0 || d >= dates[i - 1]), `${sort} is not soonest first`);
+  }
   const none = await app.call("/batches?category=Fish");
   assert.equal(none.body.total, 0);
 });
