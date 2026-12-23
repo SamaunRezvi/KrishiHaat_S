@@ -137,3 +137,22 @@ test("only the latest 50 notices are kept", async () => {
   assert.equal(items.length, 50);
   assert.equal(items[0].title, "n54");
 });
+
+test("admins delete only accounts that never traded", async () => {
+  const mongoose = (await import("mongoose")).default;
+  const spare = await User.create({ name: "Spare", email: "spare@test.dev", role: "user" });
+  await mongoose.connection.collection("account").insertOne({ userId: spare._id, providerId: "credential" });
+  const buyerUser = await User.findOne({ email: "buyer@test.dev" });
+  const opUser = await User.findOne({ email: "op@test.dev" });
+  const adminUser = await User.findOne({ email: "admin@test.dev" });
+  assert.equal((await app.call(`/admin/users/${spare._id}`, { method: "DELETE", token: buyer() })).status, 403);
+  // Accounts with orders or batches are kept.
+  assert.equal((await app.call(`/admin/users/${buyerUser._id}`, { method: "DELETE", token: admin() })).status, 409);
+  assert.equal((await app.call(`/admin/users/${opUser._id}`, { method: "DELETE", token: admin() })).status, 409);
+  assert.equal((await app.call(`/admin/users/${adminUser._id}`, { method: "DELETE", token: admin() })).status, 400);
+  const res = await app.call(`/admin/users/${spare._id}`, { method: "DELETE", token: admin() });
+  assert.equal(res.status, 200);
+  assert.equal(await User.countDocuments({ email: "spare@test.dev" }), 0);
+  assert.equal(await mongoose.connection.collection("account").countDocuments({ userId: spare._id }), 0);
+  assert.equal((await app.call(`/admin/users/${spare._id}`, { method: "DELETE", token: admin() })).status, 404);
+});

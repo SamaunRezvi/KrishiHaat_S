@@ -1,4 +1,6 @@
+import mongoose from "mongoose";
 import { User } from "../user/user.model.js";
+import { Order } from "../order/order.model.js";
 import { Batch } from "../batch/batch.model.js";
 import { Payment } from "../payment/payment.model.js";
 import { AppError } from "../../utils/AppError.js";
@@ -66,6 +68,27 @@ export async function removeAdmin(id: string, actorId: string, by: string) {
     link: "/dashboard/user",
   });
   return User.findById(id).lean();
+}
+
+// Removes a buyer or operator account that never traded, together with its sign in records.
+// Accounts with orders, payments or batches stay, so no record loses its owner.
+export async function deleteUser(id: string, actorId: string) {
+  const user = await User.findById(id).lean<{ _id: mongoose.Types.ObjectId; email: string; role: string }>();
+  if (!user) throw new AppError(404, "User not found");
+  if (String(user._id) === actorId) throw new AppError(400, "You cannot delete your own account");
+  if (user.role === "admin") throw new AppError(400, "Remove admin access before deleting this account");
+  const email = user.email;
+  const [orders, payments, batches] = await Promise.all([
+    Order.countDocuments({ $or: [{ buyerEmail: email }, { operatorEmail: email }] }),
+    Payment.countDocuments({ $or: [{ buyerEmail: email }, { operatorEmail: email }] }),
+    Batch.countDocuments({ operatorEmail: email }),
+  ]);
+  if (orders || payments || batches) throw new AppError(409, "This account has orders, payments or batches, so it is kept");
+  const db = mongoose.connection;
+  const owner = { userId: { $in: [user._id, String(user._id)] } };
+  await Promise.all([db.collection("account").deleteMany(owner), db.collection("session").deleteMany(owner)]);
+  await User.deleteOne({ _id: user._id });
+  return { deleted: true, email };
 }
 
 export function listBatches({ status }: { status?: string }) {
