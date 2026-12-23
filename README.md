@@ -13,11 +13,12 @@ Created by the client repository's seed script (BetterAuth owns the user collect
 
 | Role | Email | Password |
 | :-- | :-- | :-- |
-| Admin | admin@krishihaat.com | Admin@123 |
 | Operator (verified) | karim@krishihaat.com | Karim@123 |
 | Operator (verified) | rahima@krishihaat.com | Rahima@123 |
 | Operator (not verified) | matin@krishihaat.com | Matin@123 |
 | User (buyer) | buyer@krishihaat.com | Buyer@123 |
+
+The admin login is not listed here because an admin has full control of the platform. It is shared privately with reviewers.
 
 ## What the server does
 
