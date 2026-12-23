@@ -59,6 +59,15 @@ Seed order: run the client seed first (it creates the demo accounts), then `npm 
 
 See `.env.example`. `JWT_SECRET` must match the client's `JWT_SECRET`. The Gemini key and the SSLCommerz store credentials live only here.
 
+## Deploying on Render
+
+The live API runs on Render as a normal Node web service:
+
+- Build command: `npm install`
+- Start command: `npm start`
+- Set the variables from `.env.example`. `MONGODB_URI` can also be given as `STORAGE_MONGODB_URI`.
+- Render sleeps free services after a while. Point an uptime monitor at `/api/health` to keep the first request fast.
+
 ## Deploying on Vercel
 
 `vercel.json` and `api/index.ts` run the Express app as a serverless function. Import this repository as a Vercel project and set the variables from `.env.example`:
