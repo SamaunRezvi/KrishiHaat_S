@@ -8,6 +8,7 @@ import operatorRoutes from "./modules/operator/operator.route.js";
 import adminRoutes from "./modules/admin/admin.route.js";
 import statsRoutes from "./modules/stats/stats.route.js";
 import userRoutes from "./modules/user/user.route.js";
+import notificationRoutes from "./modules/notification/notification.route.js";
 
 const router = Router();
 
@@ -21,5 +22,6 @@ router.use("/operator", operatorRoutes);
 router.use("/admin", adminRoutes);
 router.use("/users", userRoutes);
 router.use("/stats", statsRoutes);
+router.use("/notifications", notificationRoutes);
 
 export default router;

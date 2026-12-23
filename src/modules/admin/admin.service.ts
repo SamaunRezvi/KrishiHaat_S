@@ -3,6 +3,7 @@ import { Batch } from "../batch/batch.model.js";
 import { Payment } from "../payment/payment.model.js";
 import { AppError } from "../../utils/AppError.js";
 import type { Json } from "../../utils/types.js";
+import { notifyEmail } from "../notification/notification.service.js";
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -21,7 +22,31 @@ export async function setVerified(id: string, isVerified: unknown) {
   if (user.role !== "operator") throw new AppError(400, "Only operators can be verified");
   user.isVerified = Boolean(isVerified);
   await user.save();
+  await notifyEmail(user.email, "operator", user.isVerified
+    ? { type: "operator_verified", title: "Your account is verified", message: "An admin approved your farmer group. You can now add harvest batches.", link: "/dashboard/operator/add-batch" }
+    : { type: "operator_unverified", title: "Verification removed", message: "An admin paused your farmer group. You cannot add new batches until you are verified again.", link: "/dashboard/operator" });
   return user;
+}
+
+// There is no way to register as an admin. An existing buyer account is promoted by an admin instead.
+// Operators are left out so their batches and orders never lose their owner.
+export async function makeAdmin(id: string, by: string) {
+  const user = await User.findById(id);
+  if (!user) throw new AppError(404, "User not found");
+  if (user.role === "admin") throw new AppError(409, "This account is already an admin");
+  if (user.role !== "user") throw new AppError(400, "Only a buyer account can be made an admin");
+  user.role = "admin";
+  user.isVerified = false;
+  // Notices from the old role do not follow the account into its new role.
+  user.set("notifications", []);
+  await user.save();
+  await notifyEmail(user.email, "admin", {
+    type: "made_admin",
+    title: "You are now an admin",
+    message: `${by} gave your account admin access. Open the admin dashboard to manage the platform.`,
+    link: "/dashboard/admin",
+  });
+  return User.findById(id).lean();
 }
 
 export function listBatches({ status }: { status?: string }) {

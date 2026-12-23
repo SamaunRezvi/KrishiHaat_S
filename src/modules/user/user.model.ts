@@ -13,6 +13,8 @@ const userSchema = new mongoose.Schema(
     address: String,
     farmName: String,
     isVerified: { type: Boolean, default: false },
+    // Hidden from every normal query; only the owner's notification routes ask for it.
+    notifications: { type: [mongoose.Schema.Types.Mixed], default: undefined, select: false },
     createdAt: Date,
   },
   { strict: false, collection: "user" },

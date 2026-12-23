@@ -4,6 +4,7 @@ import { Crop } from "../crop/crop.model.js";
 import { AppError } from "../../utils/AppError.js";
 import { validateBatchInput } from "./batch.validation.js";
 import type { Json } from "../../utils/types.js";
+import { notifyEmails, notifyRole } from "../notification/notification.service.js";
 
 interface HasOperator {
   operatorEmail: string;
@@ -142,6 +143,7 @@ export async function changeStatus(id: string, email: string, next: string) {
   }
   batch.status = next as typeof batch.status;
   await batch.save();
+  await tellBuyers(batch, next);
   return batch;
 }
 
@@ -158,4 +160,25 @@ export async function batchOrders(id: string, email: string) {
     revenue: counted.reduce((sum, o) => sum + o.totalAmount, 0),
   };
   return { batch, orders, summary };
+}
+
+const STATUS_NOTICE: Record<string, { title: string; text: (t: string) => string }> = {
+  dispatched: { title: "Your harvest is on the way", text: (t) => `${t} has been dispatched by the farmer group.` },
+  delivered: { title: "Order delivered", text: (t) => `${t} was marked delivered. You can now leave a review.` },
+  cancelled: { title: "Batch cancelled, refund pending", text: (t) => `The farmer group cancelled ${t}. Your payment will be refunded.` },
+};
+
+async function tellBuyers(batch: Json, next: string) {
+  const notice = STATUS_NOTICE[next];
+  if (!notice) return;
+  const buyers: string[] = await Order.distinct("buyerEmail", { batchId: batch._id, status: next, paymentStatus: { $in: ["paid", "refund_pending"] } });
+  await notifyEmails(buyers, "user", { type: `batch_${next}`, title: notice.title, message: notice.text(batch.title), link: "/dashboard/user/orders" });
+  if (next === "cancelled" && buyers.length) {
+    await notifyRole("admin", {
+      type: "refunds_due",
+      title: "Refunds due",
+      message: `${batch.farmName || "An operator"} cancelled ${batch.title}. ${buyers.length} paid order(s) need a refund.`,
+      link: "/dashboard/admin/transactions",
+    });
+  }
 }

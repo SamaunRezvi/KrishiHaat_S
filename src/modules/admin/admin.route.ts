@@ -11,6 +11,9 @@ router.get("/users", async (req: Request, res: Response) => res.json(await servi
 router.patch("/users/:id/verify", async (req: Request, res: Response) =>
   res.json(await service.setVerified(String(req.params.id), req.body.isVerified)),
 );
+router.patch("/users/:id/make-admin", async (req: Request, res: Response) =>
+  res.json(await service.makeAdmin(String(req.params.id), req.dbUser.name || req.dbUser.email)),
+);
 router.get("/batches", async (req: Request, res: Response) => res.json(await service.listBatches(req.query as { status?: string })));
 router.get("/payments", async (req: Request, res: Response) => res.json(await service.listPayments(req.query as { status?: string; search?: string })));
 

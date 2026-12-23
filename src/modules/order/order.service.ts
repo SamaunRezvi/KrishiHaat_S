@@ -4,6 +4,7 @@ import { Batch } from "../batch/batch.model.js";
 import { AppError } from "../../utils/AppError.js";
 import { initPayment } from "../payment/sslcommerz.js";
 import type { Json } from "../../utils/types.js";
+import { notifyEmail } from "../notification/notification.service.js";
 
 export async function createOrder(buyer: Json, body: Json) {
   const batch = await Batch.findById(body.batchId);
@@ -83,5 +84,11 @@ export async function reviewOrder(id: string, email: string, { rating, review }:
   order.review = String(review || "").trim().slice(0, 400);
   order.reviewedAt = new Date();
   await order.save();
+  await notifyEmail(order.operatorEmail, "operator", {
+    type: "new_review",
+    title: `New ${stars} star review`,
+    message: `A buyer reviewed ${order.batchTitle}${order.review ? `: "${order.review.slice(0, 80)}"` : "."}`,
+    link: `/dashboard/operator/my-batches/${order.batchId}`,
+  });
   return order;
 }

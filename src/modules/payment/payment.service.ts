@@ -2,6 +2,7 @@ import { Payment } from "./payment.model.js";
 import { Order } from "../order/order.model.js";
 import { Batch } from "../batch/batch.model.js";
 import { validatePayment } from "./sslcommerz.js";
+import { notifyEmail } from "../notification/notification.service.js";
 import type { Json } from "../../utils/types.js";
 
 const record = (order: Json, status: string, extra: Json = {}) =>
@@ -64,8 +65,26 @@ export async function handleSuccess({ tran_id: tranId, val_id: valId }: { tran_i
 
   if (!updated) {
     await Order.updateOne({ _id: order._id }, { status: "cancelled", paymentStatus: "refund_pending" });
+    await notifyEmail(order.buyerEmail, "user", {
+      type: "order_sold_out",
+      title: "Batch sold out, refund pending",
+      message: `Your payment for ${order.batchTitle} arrived after the last kg was taken. Your BDT ${order.totalAmount} will be refunded.`,
+      link: "/dashboard/user/orders",
+    });
     return { outcome: "sold_out", tranId };
   }
+  await notifyEmail(order.buyerEmail, "user", {
+    type: "payment_confirmed",
+    title: "Payment confirmed",
+    message: `${order.quantityKg} kg of ${order.batchTitle} is booked for you. Paid BDT ${order.totalAmount}.`,
+    link: "/dashboard/user/orders",
+  });
+  await notifyEmail(order.operatorEmail, "operator", {
+    type: "new_order",
+    title: "New pre-order",
+    message: `A buyer paid for ${order.quantityKg} kg of ${order.batchTitle}.`,
+    link: `/dashboard/operator/my-batches/${order.batchId}`,
+  });
   return { outcome: "success", tranId };
 }
 
