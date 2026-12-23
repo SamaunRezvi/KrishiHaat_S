@@ -20,6 +20,7 @@ export async function setVerified(id: string, isVerified: unknown) {
   const user = await User.findById(id);
   if (!user) throw new AppError(404, "User not found");
   if (user.role !== "operator") throw new AppError(400, "Only operators can be verified");
+  if (typeof isVerified !== "boolean") throw new AppError(400, "isVerified must be true or false");
   user.isVerified = Boolean(isVerified);
   await user.save();
   await notifyEmail(user.email, "operator", user.isVerified

@@ -79,6 +79,14 @@ test("dispatching a batch tells its paid buyers, not the operator or other buyer
   assert.equal((await app.call("/notifications", { token: op() })).body.items.length, 0);
 });
 
+test("a request without a JSON body gets 400, not a server error", async () => {
+  const newOp = await User.findOne({ email: "newop@test.dev" });
+  assert.equal((await app.call(`/admin/users/${newOp._id}/verify`, { method: "PATCH", token: admin() })).status, 400);
+  assert.equal((await app.call(`/batches/${batchId}/status`, { method: "PATCH", token: op() })).status, 400);
+  const order = (await app.call("/orders", { method: "POST", token: buyer() })).status;
+  assert.ok(order >= 400 && order < 500, `order without a body gave ${order}`);
+});
+
 test("verifying an operator tells that operator only", async () => {
   const newOp = await User.findOne({ email: "newop@test.dev" });
   assert.equal((await app.call(`/admin/users/${newOp._id}/verify`, { method: "PATCH", token: admin(), body: { isVerified: true } })).status, 200);

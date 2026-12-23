@@ -22,6 +22,11 @@ app.use(
   }),
 );
 app.use(express.json({ limit: "1mb" }));
+// Express 5 leaves req.body undefined when no JSON is sent; services then answer 400 instead of crashing with 500.
+app.use((req, _res, next) => {
+  req.body ??= {};
+  next();
+});
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/", (req, res) => res.json({ name: "KrishiHaat API", status: "ok" }));
