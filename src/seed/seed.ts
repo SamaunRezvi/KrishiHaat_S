@@ -8,7 +8,8 @@ import { Batch } from "../modules/batch/batch.model.js";
 import { Order } from "../modules/order/order.model.js";
 import { Payment } from "../modules/payment/payment.model.js";
 
-const img = (word: string, _n?: number) => `/crops/${word}.svg`;
+// Photos are served by the client from public/crops.
+const img = (word: string, _n?: number) => `/crops/${word}.jpg`;
 const days = (n: number) => new Date(Date.now() + n * 86400000);
 
 const cropData = [
