@@ -21,6 +21,7 @@ router.delete("/users/:id", async (req: Request, res: Response) =>
   res.json(await service.deleteUser(String(req.params.id), String(req.dbUser._id))),
 );
 router.get("/batches", async (req: Request, res: Response) => res.json(await service.listBatches(req.query as { status?: string })));
+router.delete("/batches/:id", async (req: Request, res: Response) => res.json(await service.deleteBatch(String(req.params.id))));
 router.get("/payments", async (req: Request, res: Response) => res.json(await service.listPayments(req.query as { status?: string; search?: string })));
 
 export default router;

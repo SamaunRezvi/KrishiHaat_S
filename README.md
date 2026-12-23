@@ -31,7 +31,7 @@ The admin login is not listed here because an admin has full control of the plat
 - Operator and admin statistics with MongoDB aggregation pipelines.
 - Google Gemini (key stays on the server): harvest assistant chat, batch description writer, price suggestion and storage tips. AI routes are rate limited.
 - Notifications: `GET /api/notifications`, `PATCH /api/notifications/:id/read` and `PATCH /api/notifications/read-all`. A notice is delivered by email and role together, so one role never sees another role's notices. They are kept on the user document (newest 50, never returned by user or admin lists), so the project still has 5 collections.
-- Admin promotion: `PATCH /api/admin/users/:id/make-admin` turns a buyer into an admin and `PATCH /api/admin/users/:id/remove-admin` turns an admin back into a buyer (an admin cannot remove their own access). There is no admin sign up route. `DELETE /api/admin/users/:id` removes a buyer or operator account that has no orders, payments or batches.
+- Admin promotion: `PATCH /api/admin/users/:id/make-admin` turns a buyer into an admin and `PATCH /api/admin/users/:id/remove-admin` turns an admin back into a buyer (an admin cannot remove their own access). There is no admin sign up route. `DELETE /api/admin/users/:id` removes a buyer or operator account that has no orders, payments or batches. `DELETE /api/admin/batches/:id` removes a delivered or cancelled batch with its orders and payments.
 - Helmet, CORS limited to `CLIENT_URL`, and a `/api/health` endpoint.
 
 Collections: `users` (BetterAuth user collection), `crops`, `batches`, `orders`, `payments`. Ratings and reviews are stored on the order.

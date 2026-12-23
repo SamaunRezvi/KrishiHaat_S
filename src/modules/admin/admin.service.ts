@@ -91,6 +91,17 @@ export async function deleteUser(id: string, actorId: string) {
   return { deleted: true, email };
 }
 
+// Removes a finished batch with its orders and payments. Open and dispatched batches still have buyers waiting, so they stay.
+export async function deleteBatch(id: string) {
+  if (!mongoose.isValidObjectId(id)) throw new AppError(404, "Batch not found");
+  const batch = await Batch.findById(id).lean<{ _id: mongoose.Types.ObjectId; status: string; title: string }>();
+  if (!batch) throw new AppError(404, "Batch not found");
+  if (!["delivered", "cancelled"].includes(batch.status)) throw new AppError(400, "Only delivered or cancelled batches can be deleted");
+  const [orders, payments] = await Promise.all([Order.deleteMany({ batchId: batch._id }), Payment.deleteMany({ batchId: batch._id })]);
+  await Batch.deleteOne({ _id: batch._id });
+  return { deleted: true, title: batch.title, orders: orders.deletedCount, payments: payments.deletedCount };
+}
+
 export function listBatches({ status }: { status?: string }) {
   const query: Json = ["open", "dispatched", "delivered", "cancelled"].includes(status ?? "") ? { status } : {};
   return Batch.find(query).sort({ createdAt: -1 }).lean();

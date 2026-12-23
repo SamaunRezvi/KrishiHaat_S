@@ -156,3 +156,29 @@ test("admins delete only accounts that never traded", async () => {
   assert.equal(await mongoose.connection.collection("account").countDocuments({ userId: spare._id }), 0);
   assert.equal((await app.call(`/admin/users/${spare._id}`, { method: "DELETE", token: admin() })).status, 404);
 });
+
+test("admins delete only finished batches, with their orders and payments", async () => {
+  const { Payment } = await import("../src/modules/payment/payment.model.js");
+  const done = await Batch.create({
+    cropId: new (await import("mongoose")).default.Types.ObjectId(), cropName: "Rice", category: "Grain", title: "Finished batch", description: "Finished batch description",
+    image: "https://example.test/r.jpg", district: "Naogaon", harvestDate: new Date(Date.now() + 5 * 86400000), totalKg: 50, availableKg: 40,
+    pricePerKg: 90, minOrderKg: 5, deliveryCharge: 80, operatorName: "Op", operatorEmail: "op@test.dev", farmName: "Farm", status: "delivered",
+  });
+  const order = await Order.create({
+    batchId: done._id, batchTitle: "Finished batch", cropName: "Rice", quantityKg: 10, pricePerKg: 90, deliveryCharge: 80, totalAmount: 980,
+    buyerName: "Buyer", buyerEmail: "buyer@test.dev", buyerPhone: "01712345678", deliveryDistrict: "Dhaka", deliveryAddress: "House 1",
+    operatorEmail: "op@test.dev", farmName: "Farm", tranId: "KHDELETE1", status: "delivered", paymentStatus: "paid",
+  });
+  await Payment.create({ orderId: order._id, batchId: done._id, tranId: "KHDELETE1", amount: 980, status: "VALID", buyerEmail: "buyer@test.dev", operatorEmail: "op@test.dev" });
+
+  assert.equal((await app.call(`/admin/batches/${done._id}`, { method: "DELETE", token: op() })).status, 403);
+  // The open notice batch still has buyers waiting.
+  assert.equal((await app.call(`/admin/batches/${batchId}`, { method: "DELETE", token: admin() })).status, 400);
+  const res = await app.call(`/admin/batches/${done._id}`, { method: "DELETE", token: admin() });
+  assert.equal(res.status, 200);
+  assert.deepEqual([res.body.orders, res.body.payments], [1, 1]);
+  assert.equal(await Batch.countDocuments({ _id: done._id }), 0);
+  assert.equal(await Order.countDocuments({ batchId: done._id }), 0);
+  assert.equal(await Payment.countDocuments({ batchId: done._id }), 0);
+  assert.equal((await app.call(`/admin/batches/${done._id}`, { method: "DELETE", token: admin() })).status, 404);
+});
