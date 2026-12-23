@@ -24,15 +24,15 @@ REST API for KrishiHaat, a farm-to-home harvest pre-order platform for Banglades
 - Live site: https://krishihaat-phi.vercel.app
 - Front end repository: [KrishiHaat_C](https://github.com/SamaunRezvi/KrishiHaat_C)
 
-## A tour of the farm in 3D
+## The KrishiHaat farm in 3D
 
 <div align="center">
 
-![A real 3D render of the KrishiHaat farm turning slowly: paddy field, river with a boat, mango trees, farmhouse, scarecrow, harvest basket, delivery van and crates of mango](docs/readme-3d-tour.webp)
+![A 3D render of the KrishiHaat farm: paddy field, scarecrow, harvest basket, crates of mango, a delivery van, mango trees and a farmhouse by the river](docs/readme-farm.webp)
 
 </div>
 
-A real 3D scene of the farm this API serves, built with Three.js and rendered frame by frame: the paddy, the river, the mango trees, the scarecrow, the harvest basket and the delivery van.
+A 3D scene of the farm this API serves, rendered with Three.js: the paddy, the scarecrow, the harvest basket, the delivery van and the mango trees by the river.
 
 ## How a payment moves through the server
 
