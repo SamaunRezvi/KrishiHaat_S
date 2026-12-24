@@ -130,4 +130,15 @@ The live API runs on Render as a normal Node web service:
 
 ## npm packages
 
-`express`, `mongoose`, `cors`, `helmet`, `express-rate-limit`, `dotenv`, `jsonwebtoken`, `sslcommerz-lts`, `@google/generative-ai`, `tsx`, `typescript`.
+| Package | What it does here |
+| :-- | :-- |
+| `express` | HTTP server and routing |
+| `mongoose` | MongoDB models for users, crops, batches, orders and payments |
+| `@google/generative-ai` | Gemini harvest assistant, tips, description writer and price helper |
+| `sslcommerz-lts` | SSLCommerz payment init and validation |
+| `jsonwebtoken` | Verifies the Bearer token and reads the user from it |
+| `cors` | Allows the deployed client origins |
+| `helmet` | Security headers |
+| `express-rate-limit` | Caps the AI endpoints |
+| `dotenv` | Loads environment variables |
+| `tsx`, `typescript` | Runs and type checks the TypeScript source |
