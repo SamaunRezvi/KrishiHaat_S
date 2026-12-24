@@ -28,11 +28,11 @@ REST API for KrishiHaat, a farm-to-home harvest pre-order platform for Banglades
 
 <div align="center">
 
-![A 3D render of the KrishiHaat farm: paddy field, scarecrow, harvest basket, crates of mango, a delivery van, mango trees and a farmhouse by the river](docs/readme-farm.webp)
+![A 3D illustration of a riverside farm in Bangladesh with a scarecrow in the rice field, mango trees, a red-roofed farmhouse and a green KrishiHaat delivery van](docs/readme-farm.svg)
 
 </div>
 
-A 3D scene of the farm this API serves, rendered with Three.js: the paddy, the scarecrow, the harvest basket, the delivery van and the mango trees by the river.
+The green van carries the harvest to buyers. The KrishiHaat API tracks each pre-order from booking to delivery.
 
 ## How a payment moves through the server
 
