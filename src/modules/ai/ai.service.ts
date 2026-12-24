@@ -21,7 +21,7 @@ Format: a short "Storage" paragraph of 2 to 3 sentences, then "Recipes" with two
 const PRICE_RULES = `You help farmer groups on KrishiHaat set a fair price per kg in BDT.
 Use only the market data given. Suggest one price and a range, then explain in two short sentences. If there is no data for the crop, say so and give a cautious range based on the season and tell the operator it is a rough estimate. Plain text, no emojis, under 70 words.`;
 
-const FALLBACK_MODEL = "gemini-3.5-flash-lite";
+const FALLBACK_MODEL = "gemini-2.5-flash-lite";
 
 function model(systemInstruction: string, name = env.gemini.model) {
   if (!env.gemini.apiKey) throw new AppError(503, "The AI assistant is not configured yet");
