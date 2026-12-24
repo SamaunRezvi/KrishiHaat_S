@@ -896,8 +896,32 @@
 <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
 <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
 </linearGradient>
+
+<radialGradient id="sunGlow" cx="0.3" cy="0.14" r="0.95">
+<stop offset="0" stop-color="#fff6d8" stop-opacity=".5"/>
+<stop offset="0.28" stop-color="#ffe9a8" stop-opacity=".22"/>
+<stop offset="0.6" stop-color="#ffdf8a" stop-opacity=".05"/>
+<stop offset="1" stop-color="#ffdf8a" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="vignette" cx="0.5" cy="0.46" r="0.75">
+<stop offset="0" stop-color="#000000" stop-opacity="0"/>
+<stop offset="0.68" stop-color="#05070c" stop-opacity="0"/>
+<stop offset="0.92" stop-color="#05070c" stop-opacity=".34"/>
+<stop offset="1" stop-color="#03050a" stop-opacity=".62"/>
+</radialGradient>
+<radialGradient id="contact" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#000000" stop-opacity=".5"/>
+<stop offset="0.55" stop-color="#010204" stop-opacity=".3"/>
+<stop offset="1" stop-color="#010204" stop-opacity="0"/>
+</radialGradient>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+<feGaussianBlur stdDeviation="14"/>
+</filter>
 </defs>
 
+
+<ellipse cx="730" cy="742" rx="640" ry="70" fill="url(#contact)" filter="url(#soft)"/>
+<g id="scene">
 <g id="riverbank">
 <path d="M45 448 1422 343 1408 432Q1407 441 1393 453L1028 748Q1002 769 966 761L76 569Q52 564 48 549Z" fill="#482419"/>
 <path d="M17 449L1423 333 1409 420Q1408 428 1397 438L1029 738Q1006 756 974 750L66 555Q38 549 36 536Z" fill="url(#earth)"/>
@@ -5165,4 +5189,8 @@
 </g>
 </g>
 </g>
+</g>
+
+<rect x="0" y="0" width="1440" height="784" fill="url(#sunGlow)" style="mix-blend-mode:screen"/>
+<rect x="0" y="0" width="1440" height="784" fill="url(#vignette)"/>
 </svg>
