@@ -1,4 +1,4 @@
-![KrishiHaat animated banner: a 3D farm island with a paddy field, mango trees, a scarecrow, a harvest basket and a delivery van, beside the four order steps](docs/readme-hero.svg)
+![KrishiHaat Server banner: an isometric database of five collections, an API rack with a JWT shield and a payment lock, beside the four request steps](docs/readme-hero.svg)
 
 <div align="center">
 
@@ -8,7 +8,7 @@
 [![Live site](https://img.shields.io/badge/Live_site-0B2A1C?style=for-the-badge&logo=vercel&logoColor=white)](https://krishihaat-phi.vercel.app)
 [![Client repository](https://img.shields.io/badge/Client_repo-0B2A1C?style=for-the-badge&logo=github&logoColor=white)](https://github.com/SamaunRezvi/KrishiHaat_C)
 [![Endpoints](https://img.shields.io/badge/Endpoints-F5B53F?style=for-the-badge&logoColor=0B2A1C)](docs/api.md)
-[![3D tour](https://img.shields.io/badge/3D_tour-F5B53F?style=for-the-badge&logoColor=0B2A1C)](#a-tour-of-the-farm-in-3d)
+[![3D view](https://img.shields.io/badge/3D_view-F5B53F?style=for-the-badge&logoColor=0B2A1C)](#the-krishihaat-server-in-3d)
 
 ## The API behind every pre-order
 
@@ -24,15 +24,15 @@ REST API for KrishiHaat, a farm-to-home harvest pre-order platform for Banglades
 - Live site: https://krishihaat-phi.vercel.app
 - Front end repository: [KrishiHaat_C](https://github.com/SamaunRezvi/KrishiHaat_C)
 
-## The KrishiHaat farm in 3D
+## The KrishiHaat server in 3D
 
 <div align="center">
 
-![A 3D illustration of a riverside farm in Bangladesh with a scarecrow in the rice field, mango trees, a red-roofed farmhouse and a green KrishiHaat delivery van](docs/readme-farm.svg)
+![A 3D illustration of the KrishiHaat API: a database of five collections, a rack of API nodes under a JWT shield, a payment lock and the request to response flow](docs/readme-server.svg)
 
 </div>
 
-The green van carries the harvest to buyers. The KrishiHaat API tracks each pre-order from booking to delivery.
+Five collections hold the data: users, crops, batches, orders and payments. Requests pass the JWT and role guards at the gateway, payments clear the SSLCommerz lock, and the batch stock is claimed atomically so nothing oversells.
 
 ## How a payment moves through the server
 
@@ -144,4 +144,4 @@ The live API runs on Render as a normal Node web service:
 
 `express`, `mongoose`, `cors`, `helmet`, `express-rate-limit`, `dotenv`, `jsonwebtoken`, `sslcommerz-lts`, `@google/generative-ai`, `tsx`, `typescript`.
 
-The README banner and 3D tour were rendered with `three` outside the server; it is not a dependency of the API.
+The README banner and 3D illustration are hand-built SVG, generated outside the server; they are not a dependency of the API.
