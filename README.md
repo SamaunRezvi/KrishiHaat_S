@@ -21,6 +21,12 @@ REST API for KrishiHaat, a farm-to-home harvest pre-order platform for Banglades
 - Live site: https://krishihaat-phi.vercel.app
 - Front end repository: [KrishiHaat_C](https://github.com/SamaunRezvi/KrishiHaat_C)
 
+<div align="center">
+
+<img src="docs/readme-3d.svg" alt="A flat isometric stack of database discs beside a small API node cube" width="440" />
+
+</div>
+
 ## How a payment moves through the server
 
 ```mermaid
