@@ -68,7 +68,6 @@ Created by the client repository's seed script (BetterAuth owns the user collect
 | Admin | admin@krishihaat.com | pkL8PU93r+ncs8a9 |
 | Operator (verified) | karim@krishihaat.com | Karim@123 |
 | Operator (verified) | rahima@krishihaat.com | Rahima@123 |
-| Operator (not verified) | matin@krishihaat.com | Matin@123 |
 | User (buyer) | buyer@krishihaat.com | Buyer@123 |
 
 ## What the server does
@@ -142,3 +141,7 @@ The live API runs on Render as a normal Node web service:
 | `express-rate-limit` | Caps the AI endpoints |
 | `dotenv` | Loads environment variables |
 | `tsx`, `typescript` | Runs and type checks the TypeScript source |
+
+## License
+
+Released under the MIT License. See [LICENSE](LICENSE).
